@@ -62,6 +62,9 @@ then encode each `.raw` file with ffmpeg: `ffmpeg -f s16le -ar 48000 -ac 2 -i na
 - `typing-guru.html`: the whole app in one file.
 - `windows/`: the Windows installer (Go), the AI connect layer (`connect.html`), the song player (`music_files.html`) and build script.
 
+## Download
+[Download TypingGuruSetup.zip (Windows, v3.1)](https://github.com/sourabhNaskar/typing-guru/raw/main/downloads/TypingGuruSetup.zip). Unzip it and run `TypingGuruSetup.exe`. If Windows warns, click "More info" then "Run anyway".
+
 ## Testing
 Tested on a real Windows PC by the author (v3.1): install, start page, lessons, music and the app all work. If something breaks on your PC, please open an issue with the message you see.
 
