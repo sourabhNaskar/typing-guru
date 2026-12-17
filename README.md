@@ -62,8 +62,8 @@ then encode each `.raw` file with ffmpeg: `ffmpeg -f s16le -ar 48000 -ac 2 -i na
 - `typing-guru.html`: the whole app in one file.
 - `windows/`: the Windows installer (Go), the AI connect layer (`connect.html`), the song player (`music_files.html`) and build script.
 
-## Not tested
-This was built without a Windows PC to test on. If something breaks, please open an issue with the message you see.
+## Testing
+Tested on a real Windows PC by the author (v3.1): install, start page, lessons, music and the app all work. If something breaks on your PC, please open an issue with the message you see.
 
 ## Start page
 The app opens on an animated start page with the Euro4k logo and two theme songs: the TypingGuru theme and the Euro4k theme. Tick "Skip this intro next time" to hide it.
