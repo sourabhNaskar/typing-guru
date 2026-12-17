@@ -1,1 +1,74 @@
-# typing-guru
+# Typing Guru
+
+A free typing tutor for Windows PCs and laptops with an anime fox teacher called Kiko-sensei.
+Learn touch typing from first key to master, test your speed, practise writing, play typing games,
+and get feedback from an optional AI coach.
+
+## Features
+- **Course:** 24 lessons in 4 levels (Beginner, Intermediate, Advanced, Master), 1 to 3 stars each, with ranks.
+- **Fingers:** hands diagram, finger chart and a quiz for which finger types which key.
+- **Speed test:** timed tests with a live speedometer, WPM and accuracy.
+- **Writing:** free writing with an AI check (optional).
+- **Games:** Word rain, Boss battle, Letter storm (your weakest keys) and Calm mode.
+- **Quests:** XP and levels, three daily missions and 16 medals.
+- **Progress and memory:** history, repeated mistakes, "welcome back" resume, separate profiles for each person.
+- **Sound:** key sounds in 5 styles and 6 background songs (lo-fi, chiptune, piano, synth, rain, taiko).
+- **Made for PC:** scales to your screen, smooth animations, and a Graphics setting (Auto, High, Low) for older computers.
+- **Works offline.** The AI coach is optional.
+
+## Install (Windows 10 or 11)
+1. Download `TypingGuruSetup.zip` from the **Releases** page and unzip it.
+2. Run `TypingGuruSetup.exe` and answer **Yes**.
+3. Open **Typing Guru** from the Desktop or Start menu.
+
+Windows may show a blue "protected your PC" screen, because the installer is not code-signed.
+Click **More info**, then **Run anyway**.
+The app needs Microsoft Edge or Google Chrome, which most PCs already have.
+
+To remove it, use **Settings > Apps > Installed apps > Typing Guru**.
+
+## AI coach (optional, free)
+1. Open [Google AI Studio](https://aistudio.google.com/apikey), sign in and press **Create API key**.
+2. In the app, click **Connect Gemini (free)**, paste the key and press **Connect**.
+3. Press **Test AI** if anything seems wrong. It shows the exact reason.
+
+Privacy: your key is stored only on your PC. When you use the AI buttons, your typing results and mistakes
+are sent to Google Gemini using your key. On Google's free tier, Google may use that content to improve its products.
+You can skip all of this and use the app fully offline.
+
+## Run in a browser
+Open `typing-guru.html` in Chrome or Edge. It works without installing anything (the AI buttons need the desktop app).
+
+## Build the Windows installer yourself
+You need Go 1.24 or newer and Python 3.
+
+```
+cd windows
+python build_html.py          # makes app/index.html from ../typing-guru.html
+go build -ldflags "-H=windowsgui" -o TypingGuruSetup.exe .
+```
+
+To cross-compile from Linux or macOS use:
+`GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -ldflags "-H=windowsgui" -o TypingGuruSetup.exe .`
+
+`rsrc_windows_amd64.syso` holds the exe icon and version info (made from `app.rc` with `llvm-rc` and `llvm-cvtres`).
+
+### The songs
+The songs in `windows/app/music` were made by the app's own music engine and rendered to Opus files.
+To make new ones, run `render_music.py` (needs Python, `playwright`, `numpy` and `ffmpeg`) while the page is served on port 8765,
+then encode each `.raw` file with ffmpeg: `ffmpeg -f s16le -ar 48000 -ac 2 -i name.raw -c:a libopus -b:a 112k name.ogg`.
+
+## Folder map
+- `typing-guru.html`: the whole app in one file.
+- `windows/`: the Windows installer (Go), the AI connect layer (`connect.html`), the song player (`music_files.html`) and build script.
+
+## Not tested
+This was built without a Windows PC to test on. If something breaks, please open an issue with the message you see.
+
+## Start page
+The app opens on an animated start page with the Euro4k logo and two theme songs: the TypingGuru theme and the Euro4k theme. Tick "Skip this intro next time" to hide it.
+
+## License
+MIT, copyright Euro4k. See `LICENSE`.
+
+`logo.svg` is the Euro4k logo.

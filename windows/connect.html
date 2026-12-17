@@ -1,0 +1,84 @@
+<style>
+#connect{position:fixed;inset:0;z-index:50;background:rgba(20,15,46,.75);display:flex;align-items:center;justify-content:center;padding:16px;overflow:auto}
+#connect .sheet{max-width:560px;width:100%;margin:auto}
+#apiKey{background:var(--sheet);border:2px solid var(--line);border-radius:8px;padding:8px 10px;width:100%}
+</style>
+<div id="connect" hidden role="dialog" aria-modal="true" aria-labelledby="cTitle"><div class="sheet stack">
+<h2 id="cTitle">Connect Google Gemini (free)</h2>
+<div>Connect once and all AI feedback works automatically. Or skip it and use the app offline.</div>
+<div class="mute"><b>How to get your free key (2 minutes):</b> <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">open Google AI Studio</a>, sign in with your Google account, press <b>Create API key</b>, copy it and paste it here. No card needed for the free tier.</div>
+<div class="mute"><b>Privacy:</b> on Google's free tier, what you send (your typing results and mistakes) may be used by Google to improve its products. Free use also has daily limits.</div>
+<input id="apiKey" type="password" placeholder="AIza..." autocomplete="off" spellcheck="false" aria-label="Gemini API key">
+<label for="gModel"><b>Which Gemini?</b></label>
+<select id="gModel" aria-label="Gemini model"><option value="lite">Flash-Lite: fastest, lightest (recommended)</option><option value="flash">Flash: smarter, slower</option></select>
+<label><input type="checkbox" id="keep" checked> Remember on this PC (anyone using this app can then use your key)</label>
+<div id="cMsg" role="alert" style="color:var(--bad)"></div>
+<div class="row"><button class="go" id="cGo">Connect</button><button id="cSkip">Skip, use offline</button><button id="cTest" hidden>Test AI</button><button id="cOff" hidden>Disconnect and remove key</button></div>
+</div></div>
+<script>
+/* AI through the person's own free Google Gemini key. Stands in for the online page's Claude connection. */
+(()=>{const $=id=>document.getElementById(id),AI='typingGuruAI',API='https://generativelanguage.googleapis.com/v1beta/';
+let saved={};try{saved=JSON.parse(localStorage.getItem(AI))||{}}catch(e){}
+let key=saved.key||'',tier=saved.model==='flash'?'flash':'lite',ids=saved.ids||{};
+const DEF={lite:'gemini-3.5-flash-lite',flash:'gemini-3.8-flash'};
+const write=v=>{try{localStorage.setItem(AI,JSON.stringify(v))}catch(e){}};
+const TEXT={bad_key:'Google did not accept this key. Check it and try again.',rate_limited:'Free limit reached for now (Gemini free use has daily and per-minute limits). Try later, or switch to Flash-Lite.',upstream_error:'Gemini could not answer. Please try again.',offline:'No internet connection. Connect and try again.',blocked:'Gemini refused this request. Try again.',unreachable:'Could not reach Google from this app. Check your internet, VPN or firewall, then try again.',no_model:'This Gemini model is not available for your key. Try the other one.'};
+const codeFor=(status,msg)=>status===404?'no_model':status===401||status===403||/api key not valid|api_key_invalid|API key expired/i.test(msg||'')?'bad_key':status===429?'rate_limited':'upstream_error';
+async function call(path,k,opts){let r;try{r=await fetch(API+path,Object.assign({headers:{'x-goog-api-key':k,'content-type':'application/json'}},opts))}catch(e){throw{code:e.name==='AbortError'?'cancelled':(navigator.onLine===false?'offline':'unreachable'),detail:String(e&&e.message||e)}}
+ let body={};try{body=await r.json()}catch(e){}
+ if(!r.ok)throw{code:codeFor(r.status,body.error&&body.error.message),status:r.status,detail:(body.error&&body.error.message)||''};return body}
+const bad=/preview|exp|image|tts|live|audio|embed|thinking|8b|vision|robotics|computer|gemma/i;
+const ver=n=>(n.match(/(\d+(?:\.\d+)?)/)||[0,0])[1]*1;
+async function resolve(k){const out=[];let tok='';
+ for(let i=0;i<3;i++){const d=await call('models?pageSize=200'+(tok?'&pageToken='+tok:''),k);(d.models||[]).forEach(m=>{if((m.supportedGenerationMethods||[]).includes('generateContent'))out.push(m.name.replace(/^models\//,''))});tok=d.nextPageToken;if(!tok)break}
+ const pick=re=>out.filter(n=>re.test(n)&&!bad.test(n)).sort((a,b)=>ver(b)-ver(a))[0];
+ const lite=pick(/flash-lite/i),flash=pick(/flash(?!-lite)/i);
+ ids={lite:lite||DEF.lite,flash:flash||DEF.flash};return ids}
+const mid=()=>ids[tier]||DEF[tier];
+async function gen(contents,o,think){return call('models/'+mid()+':generateContent',key,{method:'POST',signal:o.signal,body:JSON.stringify({contents,generationConfig:Object.assign({maxOutputTokens:8000},think?{thinkingConfig:{thinkingLevel:'low'}}:{})})})}
+async function sample(input,o={}){
+ if(!key){open();throw{code:'not_connected'}}
+ const msgs=typeof input==='string'?[{role:'user',content:input}]:input;
+ const contents=msgs.map(m=>({role:m.role==='assistant'?'model':'user',parts:[{text:String(m.content)}]}));
+ let d;
+ try{d=await gen(contents,o,true)}
+ catch(e){
+  if(e.code==='no_model'){try{await resolve(key);write({key,model:tier,ids})}catch(x){}d=await gen(contents,o,true).catch(async e2=>{if(e2.status===400)return gen(contents,o,false);throw e2})}
+  else if(e.status===400&&e.code==='upstream_error')d=await gen(contents,o,false);
+  else throw e}
+ const c=(d.candidates||[])[0];
+ const text=((c&&c.content&&c.content.parts)||[]).filter(p=>p.text&&!p.thought).map(p=>p.text).join('').trim();
+ if(!text)throw{code:d.promptFeedback&&d.promptFeedback.blockReason?'blocked':'upstream_error'};
+ if(o.onText)o.onText({text,delta:text});return{text,truncated:!!c&&c.finishReason==='MAX_TOKENS'}}
+sample.json=async(input,o)=>{const {text}=await sample(input,o);const a=text.indexOf('{'),b=text.lastIndexOf('}');try{return JSON.parse(text.slice(a,b+1))}catch(e){throw{code:'upstream_error'}}};
+window.claude={use:async n=>n==='sample'?sample:null};
+window.TG_ERR={not_connected:'Connect Gemini with a free key to use this, or use the copy button instead.',bad_key:TEXT.bad_key,rate_limited:TEXT.rate_limited,offline:TEXT.offline,blocked:TEXT.blocked,upstream_error:TEXT.upstream_error};
+const nice=()=>tier==='flash'?'Flash':'Flash-Lite';
+function label(){$('aiBtn').textContent=key?'Gemini '+nice()+' connected':'Connect Gemini (free)'}
+function open(){$('cMsg').textContent='';$('apiKey').value='';$('gModel').value=tier;$('cOff').hidden=!key;$('cTest').hidden=!key;$('cSkip').textContent=key?'Close':'Skip, use offline';$('connect').hidden=false;$('apiKey').focus()}
+const close=()=>{$('connect').hidden=true;label()};
+addEventListener('DOMContentLoaded',()=>{
+ $('aiBtn').onclick=open;label();
+ $('cSkip').onclick=()=>{if(!key)write({skip:true});close()};
+ $('cTest').onclick=async()=>{const m=$('cMsg');m.style.color='var(--mute)';m.textContent='Testing Gemini '+nice()+'...';const t0=performance.now();
+  try{const r=await sample('Reply with the single word OK.');m.textContent='AI works. '+nice()+' answered in '+Math.round(performance.now()-t0)+' ms: '+r.text.slice(0,40)}
+  catch(e){m.style.color='var(--bad)';m.textContent='AI test failed: '+(TEXT[e.code]||TEXT.upstream_error)+' [code='+e.code+(e.status?', http '+e.status:'')+(e.detail?', '+String(e.detail).slice(0,160):'')+']'}};
+ $('cOff').onclick=()=>{key='';write({skip:true,model:tier});close()};
+ $('gModel').onchange=()=>{tier=$('gModel').value;if(key){const s={};try{Object.assign(s,JSON.parse(localStorage.getItem(AI))||{})}catch(e){}if(s.key)write({key:s.key,model:tier,ids});label()}};
+ $('cGo').onclick=async()=>{const k=$('apiKey').value.trim().replace(/^["']|["']$/g,'');tier=$('gModel').value;
+  if(/^sk-ant-/.test(k)){$('cMsg').textContent='That is a Claude key. This app now uses a free Google Gemini key.';return}
+  if(!/^[\w.\-]{30,}$/.test(k)){$('cMsg').textContent='Paste the whole key from aistudio.google.com/apikey (no spaces).';return}
+  $('cGo').disabled=true;$('cMsg').style.color='var(--mute)';$('cMsg').textContent='Checking the key...';
+  const fail=e=>{$('cMsg').style.color='var(--bad)';$('cMsg').textContent=(TEXT[e.code]||TEXT.upstream_error)+(e.status?' (code '+e.status+(e.detail?': '+String(e.detail).slice(0,140):'')+')':(e.detail?' ['+String(e.detail).slice(0,120)+']':''))};
+  try{await call('models?pageSize=1',k);key=k;
+   try{await resolve(k)}catch(e){ids={}}
+   $('cMsg').textContent='Key accepted. Testing '+nice()+'...';
+   try{await gen([{role:'user',parts:[{text:'Reply with the word OK.'}]}],{},true)}
+   catch(e){if(e.status===400)await gen([{role:'user',parts:[{text:'Reply with the word OK.'}]}],{},false);else throw e}
+   write($('keep').checked?{key:k,model:tier,ids}:{model:tier,ids});close()}
+  catch(e){key=saved.key||'';fail(e)}
+  $('cGo').disabled=false};
+ $('apiKey').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('cGo').click()}};
+ if(!key&&!saved.skip){if(window.TG_SPLASH)document.addEventListener('splash-closed',open,{once:true});else open()}});
+})();
+</script>

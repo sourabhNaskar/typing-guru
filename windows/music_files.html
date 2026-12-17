@@ -1,0 +1,17 @@
+<script>
+/* Desktop app: play the studio-rendered song files (lower CPU than live synthesis). Falls back to live synthesis if a file is missing. */
+(()=>{if(location.protocol!=='file:')return;
+ const oStart=startMusic,oStop=stopMusic,oChange=changeTrack,oVols=setVols;let au=null,broken=false;
+ const vol=()=>A.music?Math.pow(A.mvol/100,2):0;
+ const pick=()=>A.track==='shuffle'?ORDER[Math.floor(Math.random()*ORDER.length)]:A.track;
+ function play(k){if(broken)return;cur=k;if(!au){au=new Audio();au.preload='auto';
+  au.addEventListener('ended',()=>{if(A.track==='shuffle'){play(ORDER[(ORDER.indexOf(cur)+1)%ORDER.length])}else{au.currentTime=0;au.play().catch(()=>{})}});
+  au.addEventListener('error',()=>{broken=true;au=null;startMusic=oStart;stopMusic=oStop;changeTrack=oChange;setVols=oVols;oStart()})}
+  au.src='music/'+k+'.ogg';au.volume=vol();au.play().catch(()=>{});nowText()}
+ startMusic=function(){if(!A.music)return;ensure();if(au&&!au.paused){nowText();return}play(pick())};
+ stopMusic=function(){if(au)au.pause();nowText()};
+ changeTrack=function(){if(A.music)play(pick())};
+ setVols=function(){oVols();if(au)au.volume=vol()};
+ document.addEventListener('visibilitychange',()=>{if(!au)return;document.hidden?au.pause():(A.music&&au.play().catch(()=>{}))});
+})();
+</script>

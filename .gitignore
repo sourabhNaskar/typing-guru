@@ -1,0 +1,12 @@
+# built installer: upload it to GitHub Releases instead
+*.exe
+TypingGuruSetup.zip
+# temporary files
+windows/music_raw/
+windows/app.res
+__pycache__/
+*.log
+.DS_Store
+# never commit keys
+.env
+*.key
