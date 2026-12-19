@@ -204,22 +204,13 @@ body.short .hero{padding:4px 12px;margin-top:6px}body.short .hero svg{width:50px
 body.short nav{margin:6px 0 4px}
 @media (max-height:720px){.sp-card{padding:10px 20px;gap:7px}.sp-logo{width:48px;height:48px}.sp-foxwrap{width:min(17vh,120px)}.sp-eq{height:24px}.sp-themes button{padding:6px 16px}#spGo{padding:9px 40px;font-size:18px}}
 @media (max-height:600px){.sp-foxwrap{display:none}.sp-sub{display:none}}
-#guide{display:flex;gap:14px;align-items:center;justify-content:center}#guide #kb{flex:1 1 auto;min-width:0}
-.thands{flex:none;width:min(380px,38%)}#guide:has(#kb[hidden]) .thands{width:min(560px,80%)}.thands svg{width:100%;display:block;overflow:visible}
-.thands .fg,.thands .th{transform-box:fill-box;transform-origin:50% 100%;opacity:.4;transition:opacity .15s}
-.thands.idle .fg,.thands.idle .th{opacity:.7}
-.thands .ring{opacity:0;transform-box:fill-box;transform-origin:50% 50%}
-.thands .fg.tgt,.thands .th.tgt{opacity:1;animation:ftap .75s ease-in-out infinite}
-.thands .fg.tgt rect{stroke:var(--accent);stroke-width:7}
-.thands .fg.tgt .ring{animation:fring .75s ease-out infinite}
-.thands .fg.alt{opacity:.95}.thands .fg.alt rect{stroke:var(--accent);stroke-width:5;stroke-dasharray:9 6}
-.thands .th.tgt ellipse{stroke:var(--accent);stroke-width:6}
-@keyframes ftap{0%,100%{transform:translateY(-10px)}50%{transform:translateY(5px)}}
-@keyframes fring{0%{opacity:.9;transform:scale(.6)}100%{opacity:0;transform:scale(1.9)}}
-body.lowfx .thands .fg.tgt,body.lowfx .thands .th.tgt{animation:none;transform:translateY(-8px)}
-body.lowfx .thands .fg.tgt .ring{animation:none;opacity:.8}
-@media (prefers-reduced-motion:reduce){.thands .fg.tgt,.thands .th.tgt,.thands .fg.tgt .ring{animation:none}.thands .fg.tgt{transform:translateY(-8px)}}
 #finger{font-weight:800;color:var(--fg);margin-left:auto}
+#kbWrap{position:relative;padding-bottom:70px}#kbWrap.nohands{padding-bottom:0}#kbWrap.nohands #hnd{display:none}#kb{position:relative}
+#hnd{position:absolute;left:0;top:0;pointer-events:none;overflow:visible;z-index:2}
+#hnd .hp{fill:var(--sheet);fill-opacity:.55;stroke:var(--line);stroke-width:2.5;stroke-linejoin:round}
+#hnd .hff{fill:var(--sheet);fill-opacity:.28;stroke:var(--line);stroke-width:2.5;stroke-linejoin:round}
+#hnd .hff.on{fill:var(--accent);fill-opacity:.5;stroke:var(--accent);stroke-width:3.5}
+#hnd .hff.alt{fill:var(--accent);fill-opacity:.25;stroke:var(--accent);stroke-width:3}
 </style>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Cpath d='M17 52L12 8l36 20zM103 52l5-44-36 20z' fill='%23f58a3c'/%3E%3Cellipse cx='60' cy='66' rx='46' ry='40' fill='%23f58a3c'/%3E%3Cpath d='M16 72Q36 64 60 88Q84 64 104 72Q92 106 60 106Q28 106 16 72Z' fill='%23fff6ec'/%3E%3Cellipse cx='40' cy='64' rx='9' ry='12' fill='%232b2552'/%3E%3Cellipse cx='80' cy='64' rx='9' ry='12' fill='%232b2552'/%3E%3C/svg%3E">
 
@@ -303,7 +294,7 @@ body.lowfx .thands .fg.tgt .ring{animation:none;opacity:.8}
 <div class="sheet" id="passage"></div>
 <textarea id="entry" rows="2" placeholder="Click here and type. The clock starts with your first key." autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-label="Type the passage here"></textarea>
 <div class="row mute"><label><input type="checkbox" id="showHands"> Finger guide</label><label><input type="checkbox" id="showKb"> Keyboard guide</label><label>Text size <select id="size"><option>18</option><option selected>22</option><option>28</option></select></label><span id="finger"></span></div>
-<div id="guide"><div id="tHands" class="thands" aria-hidden="true"></div><div id="kb"></div></div>
+<div id="guide"><div id="kbWrap"><div id="kb"></div><svg id="hnd" aria-hidden="true"></svg></div></div>
 <div id="result" class="stack" hidden></div>
 </section>
 
@@ -655,7 +646,51 @@ ROWS.forEach((r,i)=>{const row=el('div','kr');if(i===3){keyEls.ls=el('div','key 
  for(const c of r){const k=el('div','key',c.toUpperCase());const f=FING.find(x=>x[1].includes(c));k.style.background='var(--f'+f[2]+')';keyEls[c]=k;row.append(k)}
  if(i===3){keyEls.rs=el('div','key mod','Shift');row.append(keyEls.rs)}$('kb').append(row)});
 {const row=el('div','kr');keyEls[' ']=el('div','key wide','space');row.append(keyEls[' ']);$('kb').append(row)}
-function hint(ch){Object.values(keyEls).forEach(k=>k.classList.remove('next'));$('finger').textContent='';tHint(ch);if(ch==null)return;
+
+/* Hands drawn over the on-screen keyboard: resting fingers stay on the home row, the next finger slides to its key */
+const HN={ready:0,cur:null,tip:[],tgt:[],th:[{},{}],tgtTh:[{},{}],base:[],thBase:[],act:-1,alt:-1,space:false,raf:0,last:0,tapUntil:0,fo:[],ff:[],tho:[],thf:[],w:30};
+const SVN='http://www.w3.org/2000/svg';
+function hMk(tag,at,par){const e=document.createElementNS(SVN,tag);for(const k in at)e.setAttribute(k,at[k]);par.append(e);return e}
+const hCen=k=>({x:k.offsetLeft+k.offsetWidth/2,y:k.offsetTop+k.offsetHeight*.8});
+const hRest=i=>hCen(keyEls['asdfjkl;'[i]]);
+function hBuild(){const kb=$('kb'),svg=$('hnd');HN.ready=0;if(!kb.offsetWidth||!keyEls.a)return;
+ const W=kb.offsetWidth,H=kb.offsetHeight,w=Math.max(14,keyEls.a.offsetWidth*.5),by=H+4;HN.w=w;
+ svg.setAttribute('width',W);svg.setAttribute('height',H+70);svg.setAttribute('viewBox','0 0 '+W+' '+(H+70));svg.replaceChildren();
+ const fan=[-12,-4,2,8,-8,-2,4,12],gp=hMk('g',{},svg),gf=hMk('g',{},svg),gt=hMk('g',{},svg);
+ for(let i=0;i<8;i++){const r=hRest(i);HN.base[i]={x:r.x+fan[i],y:by}}
+ for(const [a,b] of [[0,3],[4,7]]){const l=HN.base[a].x-w*.62,r=HN.base[b].x+w*.62;
+  hMk('path',{class:'hp',d:'M'+l+' '+by+'L'+r+' '+by+'L'+(r-8)+' '+(by+50)+'Q'+((l+r)/2)+' '+(by+66)+' '+(l+8)+' '+(by+50)+'Z'},gp)}
+ for(let i=0;i<8;i++){HN.ff[i]=hMk('path',{class:'hff'},gf)}
+ const sp=keyEls[' '];HN.cx=(HN.base[3].x+HN.base[4].x)/2;{const g=(HN.base[4].x-HN.base[3].x)/2;HN.thBase=[{x:HN.cx-g+w*.9,y:by+44},{x:HN.cx+g-w*.9,y:by+44}]}
+ for(let t=0;t<2;t++){HN.thf[t]=hMk('path',{class:'hff'},gt)}
+ HN.ready=1;hAim(HN.cur);for(let i=0;i<8;i++)HN.tip[i]={...HN.tgt[i]};for(let t=0;t<2;t++)HN.th[t]={...HN.tgtTh[t]};hDrawAll()}
+function hAim(ch){const sp=keyEls[' '],sy=sp.offsetTop+sp.offsetHeight*.8;HN.act=-1;HN.alt=-1;HN.space=false;
+ for(let i=0;i<8;i++)HN.tgt[i]=hRest(i);
+ HN.tgtTh=[{x:HN.cx-26,y:sy},{x:HN.cx+26,y:sy}];
+ if(ch==null)return;
+ if(ch===' '){HN.space=true;return}
+ const sh=!!SHIFT[ch]||ch!==ch.toLowerCase(),base=SHIFT[ch]||ch.toLowerCase(),i=FING.findIndex(x=>x[1].includes(base));if(i<0||!keyEls[base])return;
+ HN.act=i;HN.tgt[i]=hCen(keyEls[base]);
+ if(sh){const j=i<4?7:0;HN.alt=j;HN.tgt[j]=hCen(keyEls[i<4?'rs':'ls'])}}
+function hCap(el,x1,y1,x2,y2,w){const r=w/2,dx=x2-x1,dy=y2-y1,L=Math.hypot(dx,dy)||1,nx=-dy/L*r,ny=dx/L*r;
+ el.setAttribute('d','M'+(x1+nx)+' '+(y1+ny)+'L'+(x2+nx)+' '+(y2+ny)+'A'+r+' '+r+' 0 0 0 '+(x2-nx)+' '+(y2-ny)+'L'+(x1-nx)+' '+(y1-ny)+'A'+r+' '+r+' 0 0 0 '+(x1+nx)+' '+(y1+ny)+'Z')}
+function hDrawAll(){if(!HN.ready)return;for(let i=0;i<8;i++){hCap(HN.ff[i],HN.base[i].x,HN.base[i].y,HN.tip[i].x,HN.tip[i].y,HN.w)}
+ for(let t=0;t<2;t++)hCap(HN.thf[t],HN.thBase[t].x,HN.thBase[t].y,HN.th[t].x,HN.th[t].y,HN.w*.85);
+ for(let i=0;i<8;i++){HN.ff[i].classList.toggle('on',i===HN.act);HN.ff[i].classList.toggle('alt',i===HN.alt)}
+ for(let t=0;t<2;t++)HN.thf[t].classList.toggle('on',HN.space)}
+function hStep(now){HN.raf=0;if(!HN.ready)return;const dt=Math.min(64,now-(HN.last||now));HN.last=now;const a=1-Math.exp(-dt/60);let moving=false;
+ const tap=now<HN.tapUntil;
+ for(let i=0;i<8;i++){const t=HN.tgt[i],c=HN.tip[i],ty=t.y+(tap&&(i===HN.act)?6:0);const dx=t.x-c.x,dy=ty-c.y;if(Math.abs(dx)>.3||Math.abs(dy)>.3){c.x+=dx*a;c.y+=dy*a;moving=true}else{c.x=t.x;c.y=ty}}
+ for(let k=0;k<2;k++){const t=HN.tgtTh[k],c=HN.th[k],ty=t.y+(tap&&HN.space?6:0);const dx=t.x-c.x,dy=ty-c.y;if(Math.abs(dx)>.3||Math.abs(dy)>.3){c.x+=dx*a;c.y+=dy*a;moving=true}else{c.x=t.x;c.y=ty}}
+ hDrawAll();if(moving||tap){HN.raf=requestAnimationFrame(hStep)}else HN.last=0}
+function hGo(){if(!HN.ready)return;const still=document.body.classList.contains('lowfx')||matchMedia('(prefers-reduced-motion:reduce)').matches;
+ if(still){for(let i=0;i<8;i++)HN.tip[i]={...HN.tgt[i]};for(let t=0;t<2;t++)HN.th[t]={...HN.tgtTh[t]};hDrawAll();return}
+ if(!HN.raf)HN.raf=requestAnimationFrame(hStep)}
+function hHint(ch){HN.cur=ch==null?null:ch;if(!HN.ready){hBuild();if(!HN.ready)return}hAim(HN.cur);hDrawAll();hGo()}
+function hTap(){if(!HN.ready||HN.act<0&&!HN.space)return;HN.tapUntil=performance.now()+110;hGo()}
+new ResizeObserver(()=>{hBuild()}).observe($('kb'));
+
+function hint(ch){Object.values(keyEls).forEach(k=>k.classList.remove('next'));$('finger').textContent='';hHint(ch);if(ch==null)return;
  if(ch===' '){keyEls[' '].classList.add('next');$('finger').textContent='Next: space, use a thumb';return}
  const base=SHIFT[ch]||ch.toLowerCase(),f=FING.find(x=>x[1].includes(base));if(!f)return;
  keyEls[base].classList.add('next');const sh=!!SHIFT[ch]||ch!==ch.toLowerCase();
@@ -664,7 +699,7 @@ function hint(ch){Object.values(keyEls).forEach(k=>k.classList.remove('next'));$
 
 /* PC keyboard: press effect and shortcuts */
 const keyOf=e=>e.key==='Shift'?(e.location===2?'rs':'ls'):SHIFT[e.key]||e.key.toLowerCase();
-addEventListener('keydown',e=>{if($('run').hidden)return;keyEls[keyOf(e)]?.classList.add('hit');
+addEventListener('keydown',e=>{if($('run').hidden)return;keyEls[keyOf(e)]?.classList.add('hit');hTap();
  if(e.key==='Escape'){e.preventDefault();start(R.cfg)}
  else if(e.key==='Enter'&&R.done&&!['BUTTON','SELECT'].includes(e.target.tagName)){e.preventDefault();const i=R.cfg.lesson;if(i!=null&&R.stars&&LESSONS[i+1])launch(i+1);else start(R.cfg)}
  else if(e.key==='Enter'&&!R.done&&e.target===$('entry'))e.preventDefault()});
@@ -951,7 +986,7 @@ $('startTest').onclick=()=>{const k=$('kind').value,m=+$('dur').value,own=clean(
  start({title:m+' min test · '+$('kind').selectedOptions[0].text,make,secs:m*60,exam:$('exam').checked,back:'test'})};
 
 /* settings */
-function applySettings(){const s=S.settings;$('showKb').checked=s.kb;$('size').value=s.size;$('goal').value=s.goal;$('target').value=s.target;$('kb').hidden=!s.kb;$('showHands').checked=s.hands!==false;$('tHands').hidden=s.hands===false;askFit();$('passage').style.setProperty('--size',s.size+'px')}
+function applySettings(){const s=S.settings;$('showKb').checked=s.kb;$('size').value=s.size;$('goal').value=s.goal;$('target').value=s.target;{const hs=s.hands!==false;$('showHands').checked=hs;$('kb').hidden=!(s.kb||hs);$('kbWrap').classList.toggle('nohands',!hs);if(typeof hHint==='function')hHint(HN.cur);askFit()}$('passage').style.setProperty('--size',s.size+'px')}
 $('showHands').onchange=e=>{S.settings.hands=e.target.checked;applySettings();save();$('entry').focus()};
 $('showKb').onchange=e=>{S.settings.kb=e.target.checked;applySettings();save();$('entry').focus()};
 
@@ -1048,7 +1083,7 @@ const mainEl=document.querySelector('main');let fitQ=0;
 function fit(){fitQ=0;mainEl.style.zoom=1;const run=document.body.classList.contains('running'),res=$('result')&&!$('result').hidden;
  let z=Math.min(Math.max(innerWidth/1300,1),1.7);
  if(!run)z=Math.min(z,Math.max(innerHeight/700,.8));
- if(run){const kb=$('guide').getBoundingClientRect(),need=kb.bottom+scrollY+10;z=Math.min(innerWidth/1200,res?1.7:innerHeight/need,1.7);z=Math.max(z,.8)}
+ if(run){const kb=$('guide').getBoundingClientRect(),need=kb.bottom+scrollY+10;z=Math.min(innerWidth/1200,res?1.7:innerHeight/need,1.7);z=Math.max(z,.7)}
  z=Math.round(z*100)/100;document.body.classList.toggle('short',!run&&innerHeight/z<800);mainEl.style.setProperty('--mh',Math.floor(innerHeight/z)-1+'px');mainEl.style.zoom=z}
 const askFit=()=>{if(!fitQ)fitQ=requestAnimationFrame(fit)};
 addEventListener('resize',askFit);
@@ -1096,20 +1131,6 @@ function renderQuests(){const x=xpOf();let lv=1;while(x>=50*lv*lv)lv++;const lo=
  if(lastLevel&&lv>lastLevel){cheer(true);sfx('win')}lastLevel=lv;
  $('missions').replaceChildren(...todaysMissions().map(m=>{const v=m.v(),done=v>=m.max,d=el('div','mission'+(done?' done':''));const tick=el('span','tick',done?'✓':'');const t=el('div');t.style.flex='1';t.append(el('b','',m.t),el('div','mute',done?'Done! +bonus pride':(m.fmt?m.fmt(v):'Not yet')));const b=el('div','bar');const i=el('i');i.style.width=Math.min(100,v/m.max*100)+'%';b.append(i);d.append(tick,t,b);return d}));
  $('medals').replaceChildren(...MEDALS.map((m,i)=>{const on=m[2](),d=el('div','medal'+(on?'':' off'));const t=el('div');t.append(el('b','',m[0]),el('span','',m[1]));d.append(medalSvg(on,i),t);d.title=on?'Unlocked':'Locked';return d}))}
-
-/* Live finger guide on the typing screen: the next finger pulses and taps */
-let tBuilt=0;
-function tBuild(){if(tBuilt)return;tBuilt=1;
- const sv=document.createElementNS(ns,'svg');sv.setAttribute('viewBox','0 20 664 270');
- let h='<rect x="6" y="196" width="300" height="84" rx="38" fill="var(--sheet)" stroke="var(--line)" stroke-width="3"/><rect x="358" y="196" width="300" height="84" rx="38" fill="var(--sheet)" stroke="var(--line)" stroke-width="3"/>';
- for(let i=0;i<8;i++){const x=FX[i],hh=FH[i],f=FING[i][2];h+='<g class="fg" data-f="'+i+'"><rect x="'+(x-26)+'" y="'+(214-hh)+'" width="52" height="'+(hh+14)+'" rx="26" fill="var(--f'+f+')" stroke="var(--line)" stroke-width="3"/><circle class="ring" cx="'+x+'" cy="'+(214-hh+26)+'" r="22" fill="none" stroke="var(--accent)" stroke-width="5"/><text x="'+x+'" y="236" text-anchor="middle" style="font:700 22px var(--mono);fill:var(--fg)">'+HOME[i]+'</text></g>'}
- h+='<g class="th"><ellipse cx="318" cy="248" rx="46" ry="19" fill="var(--f4)" stroke="var(--line)" stroke-width="3" transform="rotate(-14 318 248)"/><ellipse cx="346" cy="248" rx="46" ry="19" fill="var(--f4)" stroke="var(--line)" stroke-width="3" transform="rotate(14 346 248)"/></g>';
- sv.innerHTML=h;$('tHands').replaceChildren(sv)}
-function tHint(ch){tBuild();const root=$('tHands');root.querySelectorAll('.tgt,.alt').forEach(e=>e.classList.remove('tgt','alt'));root.classList.toggle('idle',ch==null);if(ch==null)return;
- if(ch===' '){root.querySelector('.th').classList.add('tgt');return}
- const base=SHIFT[ch]||ch.toLowerCase(),i=FING.findIndex(x=>x[1].includes(base));if(i<0)return;
- root.querySelector('.fg[data-f="'+i+'"]').classList.add('tgt');
- if(!!SHIFT[ch]||ch!==ch.toLowerCase())root.querySelector('.fg[data-f="'+(i<4?7:0)+'"]').classList.add('alt')}
 
 /* Finger guide: hands, keyboard, chart and a quiz */
 const FNAME=['left little finger','left ring finger','left middle finger','left index finger','right index finger','right middle finger','right ring finger','right little finger'];

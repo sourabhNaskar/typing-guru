@@ -63,13 +63,13 @@ then encode each `.raw` file with ffmpeg: `ffmpeg -f s16le -ar 48000 -ac 2 -i na
 - `windows/`: the Windows installer (Go), the AI connect layer (`connect.html`), the song player (`music_files.html`) and build script.
 
 ## Download
-[Download TypingGuruSetup.zip (Windows, v3.2)](https://github.com/sourabhNaskar/typing-guru/raw/main/downloads/TypingGuruSetup.zip). Unzip it and run `TypingGuruSetup.exe`. If Windows warns, click "More info" then "Run anyway".
+[Download TypingGuruSetup.zip (Windows, v3.3)](https://github.com/sourabhNaskar/typing-guru/raw/main/downloads/TypingGuruSetup.zip). Unzip it and run `TypingGuruSetup.exe`. If Windows warns, click "More info" then "Run anyway".
 
 ## Testing
 Tested on a real Windows PC by the author (v3.1); v3.2 adds the live finger guide and a no-scroll laptop layout: install, start page, lessons, music and the app all work. If something breaks on your PC, please open an issue with the message you see.
 
 ## Finger guide
-While you type, a pair of hands shows which finger to use next. The finger pulses and taps, and Shift lights the opposite little finger. You can turn the keyboard guide off and just follow the hands.
+Hands are drawn over the on-screen keyboard. The fingers rest on the home row, and the finger you need next slides to its key and taps. Shift lights the opposite little finger, and space uses the thumbs. You can turn the guide off.
 
 ## Start page
 The app opens on an animated start page with the Euro4k logo and two theme songs: the TypingGuru theme and the Euro4k theme. Tick "Skip this intro next time" to hide it.
