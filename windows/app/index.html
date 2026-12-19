@@ -190,6 +190,36 @@ body.lowfx *,body.lowfx *::before{transition:none!important;box-shadow:none}
 body.lowfx .sheet,body.lowfx .hero{box-shadow:3px 3px 0 var(--pop)}body.lowfx button{box-shadow:2px 2px 0 var(--pop)}
 body.lowfx .stars svg.on{animation:none}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.001s!important;animation-iteration-count:1!important;transition-duration:.001s!important;scroll-behavior:auto!important}#fx{display:none}}
+
+/* App shell: header and tabs stay put, only the open panel scrolls, so nothing needs a page scroll on a laptop */
+body:not(.running) main{display:flex;flex-direction:column;height:var(--mh,auto);overflow:hidden;padding-bottom:10px}
+main>header,main>nav,main>div{flex:none}
+body:not(.running) main>section{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;scroll-behavior:smooth;padding:2px 8px 10px 2px}
+body:not(.running) main>section>*{flex-shrink:0}
+body:not(.running) main>section::-webkit-scrollbar{width:10px}
+body:not(.running) main>section::-webkit-scrollbar-thumb{background:var(--line);border-radius:8px;border:2px solid transparent;background-clip:content-box}
+body.short header>div:first-child .mute{display:none}
+body.short main{padding-top:8px;padding-bottom:6px}
+body.short .hero{padding:4px 12px;margin-top:6px}body.short .hero svg{width:50px}
+body.short nav{margin:6px 0 4px}
+@media (max-height:720px){.sp-card{padding:10px 20px;gap:7px}.sp-logo{width:48px;height:48px}.sp-foxwrap{width:min(17vh,120px)}.sp-eq{height:24px}.sp-themes button{padding:6px 16px}#spGo{padding:9px 40px;font-size:18px}}
+@media (max-height:600px){.sp-foxwrap{display:none}.sp-sub{display:none}}
+#guide{display:flex;gap:14px;align-items:center;justify-content:center}#guide #kb{flex:1 1 auto;min-width:0}
+.thands{flex:none;width:min(380px,38%)}#guide:has(#kb[hidden]) .thands{width:min(560px,80%)}.thands svg{width:100%;display:block;overflow:visible}
+.thands .fg,.thands .th{transform-box:fill-box;transform-origin:50% 100%;opacity:.4;transition:opacity .15s}
+.thands.idle .fg,.thands.idle .th{opacity:.7}
+.thands .ring{opacity:0;transform-box:fill-box;transform-origin:50% 50%}
+.thands .fg.tgt,.thands .th.tgt{opacity:1;animation:ftap .75s ease-in-out infinite}
+.thands .fg.tgt rect{stroke:var(--accent);stroke-width:7}
+.thands .fg.tgt .ring{animation:fring .75s ease-out infinite}
+.thands .fg.alt{opacity:.95}.thands .fg.alt rect{stroke:var(--accent);stroke-width:5;stroke-dasharray:9 6}
+.thands .th.tgt ellipse{stroke:var(--accent);stroke-width:6}
+@keyframes ftap{0%,100%{transform:translateY(-10px)}50%{transform:translateY(5px)}}
+@keyframes fring{0%{opacity:.9;transform:scale(.6)}100%{opacity:0;transform:scale(1.9)}}
+body.lowfx .thands .fg.tgt,body.lowfx .thands .th.tgt{animation:none;transform:translateY(-8px)}
+body.lowfx .thands .fg.tgt .ring{animation:none;opacity:.8}
+@media (prefers-reduced-motion:reduce){.thands .fg.tgt,.thands .th.tgt,.thands .fg.tgt .ring{animation:none}.thands .fg.tgt{transform:translateY(-8px)}}
+#finger{font-weight:800;color:var(--fg);margin-left:auto}
 </style>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Cpath d='M17 52L12 8l36 20zM103 52l5-44-36 20z' fill='%23f58a3c'/%3E%3Cellipse cx='60' cy='66' rx='46' ry='40' fill='%23f58a3c'/%3E%3Cpath d='M16 72Q36 64 60 88Q84 64 104 72Q92 106 60 106Q28 106 16 72Z' fill='%23fff6ec'/%3E%3Cellipse cx='40' cy='64' rx='9' ry='12' fill='%232b2552'/%3E%3Cellipse cx='80' cy='64' rx='9' ry='12' fill='%232b2552'/%3E%3C/svg%3E">
 
@@ -272,8 +302,8 @@ body.lowfx .stars svg.on{animation:none}
 <div class="mute" id="tip"></div>
 <div class="sheet" id="passage"></div>
 <textarea id="entry" rows="2" placeholder="Click here and type. The clock starts with your first key." autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-label="Type the passage here"></textarea>
-<div class="row mute"><label><input type="checkbox" id="showKb"> Keyboard guide</label><label>Text size <select id="size"><option>18</option><option selected>22</option><option>28</option></select></label><span id="finger"></span></div>
-<div id="kb"></div>
+<div class="row mute"><label><input type="checkbox" id="showHands"> Finger guide</label><label><input type="checkbox" id="showKb"> Keyboard guide</label><label>Text size <select id="size"><option>18</option><option selected>22</option><option>28</option></select></label><span id="finger"></span></div>
+<div id="guide"><div id="tHands" class="thands" aria-hidden="true"></div><div id="kb"></div></div>
 <div id="result" class="stack" hidden></div>
 </section>
 
@@ -442,7 +472,7 @@ const $=id=>document.getElementById(id);
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
 const rnd=a=>a[Math.floor(Math.random()*a.length)];
 const KEY='typingGuru1';
-const blank=()=>({resume:null,history:[],writing:[],advice:null,keys:{},lessons:{},best:0,settings:{goal:15,target:35,kb:true,sound:false,size:22}});
+const blank=()=>({resume:null,history:[],writing:[],advice:null,keys:{},lessons:{},best:0,settings:{goal:15,target:35,kb:true,hands:true,sound:false,size:22}});
 const IKEY=KEY+'index';
 const lsKey=id=>id==='main'?KEY:KEY+':'+id;
 const draftKey=id=>id==='main'?KEY+'draft':KEY+'draft:'+id;
@@ -625,7 +655,7 @@ ROWS.forEach((r,i)=>{const row=el('div','kr');if(i===3){keyEls.ls=el('div','key 
  for(const c of r){const k=el('div','key',c.toUpperCase());const f=FING.find(x=>x[1].includes(c));k.style.background='var(--f'+f[2]+')';keyEls[c]=k;row.append(k)}
  if(i===3){keyEls.rs=el('div','key mod','Shift');row.append(keyEls.rs)}$('kb').append(row)});
 {const row=el('div','kr');keyEls[' ']=el('div','key wide','space');row.append(keyEls[' ']);$('kb').append(row)}
-function hint(ch){Object.values(keyEls).forEach(k=>k.classList.remove('next'));$('finger').textContent='';if(ch==null)return;
+function hint(ch){Object.values(keyEls).forEach(k=>k.classList.remove('next'));$('finger').textContent='';tHint(ch);if(ch==null)return;
  if(ch===' '){keyEls[' '].classList.add('next');$('finger').textContent='Next: space, use a thumb';return}
  const base=SHIFT[ch]||ch.toLowerCase(),f=FING.find(x=>x[1].includes(base));if(!f)return;
  keyEls[base].classList.add('next');const sh=!!SHIFT[ch]||ch!==ch.toLowerCase();
@@ -921,7 +951,8 @@ $('startTest').onclick=()=>{const k=$('kind').value,m=+$('dur').value,own=clean(
  start({title:m+' min test · '+$('kind').selectedOptions[0].text,make,secs:m*60,exam:$('exam').checked,back:'test'})};
 
 /* settings */
-function applySettings(){const s=S.settings;$('showKb').checked=s.kb;$('size').value=s.size;$('goal').value=s.goal;$('target').value=s.target;$('kb').hidden=!s.kb;$('passage').style.setProperty('--size',s.size+'px')}
+function applySettings(){const s=S.settings;$('showKb').checked=s.kb;$('size').value=s.size;$('goal').value=s.goal;$('target').value=s.target;$('kb').hidden=!s.kb;$('showHands').checked=s.hands!==false;$('tHands').hidden=s.hands===false;askFit();$('passage').style.setProperty('--size',s.size+'px')}
+$('showHands').onchange=e=>{S.settings.hands=e.target.checked;applySettings();save();$('entry').focus()};
 $('showKb').onchange=e=>{S.settings.kb=e.target.checked;applySettings();save();$('entry').focus()};
 
 $('size').onchange=e=>{S.settings.size=+e.target.value;applySettings();save();$('entry').focus()};
@@ -1016,8 +1047,9 @@ let armed=0;$('reset').onclick=()=>{const b=$('reset');if(!armed){b.textContent=
 const mainEl=document.querySelector('main');let fitQ=0;
 function fit(){fitQ=0;mainEl.style.zoom=1;const run=document.body.classList.contains('running'),res=$('result')&&!$('result').hidden;
  let z=Math.min(Math.max(innerWidth/1300,1),1.7);
- if(run){const kb=$('kb').getBoundingClientRect(),need=kb.bottom+scrollY+10;z=Math.min(innerWidth/1200,res?1.7:innerHeight/need,1.7);z=Math.max(z,.8)}
- mainEl.style.zoom=Math.round(z*100)/100}
+ if(!run)z=Math.min(z,Math.max(innerHeight/700,.8));
+ if(run){const kb=$('guide').getBoundingClientRect(),need=kb.bottom+scrollY+10;z=Math.min(innerWidth/1200,res?1.7:innerHeight/need,1.7);z=Math.max(z,.8)}
+ z=Math.round(z*100)/100;document.body.classList.toggle('short',!run&&innerHeight/z<800);mainEl.style.setProperty('--mh',Math.floor(innerHeight/z)-1+'px');mainEl.style.zoom=z}
 const askFit=()=>{if(!fitQ)fitQ=requestAnimationFrame(fit)};
 addEventListener('resize',askFit);
 new MutationObserver(askFit).observe(document.body,{attributes:true,attributeFilter:['class']});
@@ -1064,6 +1096,20 @@ function renderQuests(){const x=xpOf();let lv=1;while(x>=50*lv*lv)lv++;const lo=
  if(lastLevel&&lv>lastLevel){cheer(true);sfx('win')}lastLevel=lv;
  $('missions').replaceChildren(...todaysMissions().map(m=>{const v=m.v(),done=v>=m.max,d=el('div','mission'+(done?' done':''));const tick=el('span','tick',done?'✓':'');const t=el('div');t.style.flex='1';t.append(el('b','',m.t),el('div','mute',done?'Done! +bonus pride':(m.fmt?m.fmt(v):'Not yet')));const b=el('div','bar');const i=el('i');i.style.width=Math.min(100,v/m.max*100)+'%';b.append(i);d.append(tick,t,b);return d}));
  $('medals').replaceChildren(...MEDALS.map((m,i)=>{const on=m[2](),d=el('div','medal'+(on?'':' off'));const t=el('div');t.append(el('b','',m[0]),el('span','',m[1]));d.append(medalSvg(on,i),t);d.title=on?'Unlocked':'Locked';return d}))}
+
+/* Live finger guide on the typing screen: the next finger pulses and taps */
+let tBuilt=0;
+function tBuild(){if(tBuilt)return;tBuilt=1;
+ const sv=document.createElementNS(ns,'svg');sv.setAttribute('viewBox','0 20 664 270');
+ let h='<rect x="6" y="196" width="300" height="84" rx="38" fill="var(--sheet)" stroke="var(--line)" stroke-width="3"/><rect x="358" y="196" width="300" height="84" rx="38" fill="var(--sheet)" stroke="var(--line)" stroke-width="3"/>';
+ for(let i=0;i<8;i++){const x=FX[i],hh=FH[i],f=FING[i][2];h+='<g class="fg" data-f="'+i+'"><rect x="'+(x-26)+'" y="'+(214-hh)+'" width="52" height="'+(hh+14)+'" rx="26" fill="var(--f'+f+')" stroke="var(--line)" stroke-width="3"/><circle class="ring" cx="'+x+'" cy="'+(214-hh+26)+'" r="22" fill="none" stroke="var(--accent)" stroke-width="5"/><text x="'+x+'" y="236" text-anchor="middle" style="font:700 22px var(--mono);fill:var(--fg)">'+HOME[i]+'</text></g>'}
+ h+='<g class="th"><ellipse cx="318" cy="248" rx="46" ry="19" fill="var(--f4)" stroke="var(--line)" stroke-width="3" transform="rotate(-14 318 248)"/><ellipse cx="346" cy="248" rx="46" ry="19" fill="var(--f4)" stroke="var(--line)" stroke-width="3" transform="rotate(14 346 248)"/></g>';
+ sv.innerHTML=h;$('tHands').replaceChildren(sv)}
+function tHint(ch){tBuild();const root=$('tHands');root.querySelectorAll('.tgt,.alt').forEach(e=>e.classList.remove('tgt','alt'));root.classList.toggle('idle',ch==null);if(ch==null)return;
+ if(ch===' '){root.querySelector('.th').classList.add('tgt');return}
+ const base=SHIFT[ch]||ch.toLowerCase(),i=FING.findIndex(x=>x[1].includes(base));if(i<0)return;
+ root.querySelector('.fg[data-f="'+i+'"]').classList.add('tgt');
+ if(!!SHIFT[ch]||ch!==ch.toLowerCase())root.querySelector('.fg[data-f="'+(i<4?7:0)+'"]').classList.add('alt')}
 
 /* Finger guide: hands, keyboard, chart and a quiz */
 const FNAME=['left little finger','left ring finger','left middle finger','left index finger','right index finger','right middle finger','right ring finger','right little finger'];
