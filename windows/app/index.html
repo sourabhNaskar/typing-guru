@@ -211,6 +211,15 @@ body.short nav{margin:6px 0 4px}
 #hnd .hff{fill:var(--sheet);fill-opacity:.28;stroke:var(--line);stroke-width:2.5;stroke-linejoin:round}
 #hnd .hff.on{fill:var(--accent);fill-opacity:.5;stroke:var(--accent);stroke-width:3.5}
 #hnd .hff.alt{fill:var(--accent);fill-opacity:.25;stroke:var(--accent);stroke-width:3}
+#bengali .bnplay{display:grid;grid-template-columns:1fr 1fr auto;gap:10px;align-items:center}
+#bengali .bnplay input{font:16px var(--mono)}
+.bn{font-family:'Noto Sans Bengali','Nirmala UI','Vrinda','Shonar Bangla','Kalpurush',sans-serif;font-size:26px;line-height:1.5;min-height:1.5em}
+.bn.live{color:var(--accent)}
+.bnbar{display:flex;flex-direction:column;gap:2px;padding:8px 14px}.bnrow{display:flex;gap:12px;align-items:baseline}.bnrow .mute{width:70px;flex:none;font-size:12px}
+.bnrow .bn{font-size:28px}.bn .bd{opacity:.35}.bn .bc{background:var(--next);border-radius:6px;padding:0 4px}
+.bnlv{display:grid;grid-template-columns:200px 1fr auto;gap:12px;align-items:center;text-align:left;padding:10px 14px}.bnlv span.mute{font-family:'Noto Sans Bengali','Nirmala UI','Vrinda',sans-serif;font-size:20px}
+body.running .bnbar{padding:4px 12px}body.running .bnrow .bn{font-size:22px}
+@media (max-width:900px){#bengali .bnplay{grid-template-columns:1fr}}
 </style>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Cpath d='M17 52L12 8l36 20zM103 52l5-44-36 20z' fill='%23f58a3c'/%3E%3Cellipse cx='60' cy='66' rx='46' ry='40' fill='%23f58a3c'/%3E%3Cpath d='M16 72Q36 64 60 88Q84 64 104 72Q92 106 60 106Q28 106 16 72Z' fill='%23fff6ec'/%3E%3Cellipse cx='40' cy='64' rx='9' ry='12' fill='%232b2552'/%3E%3Cellipse cx='80' cy='64' rx='9' ry='12' fill='%232b2552'/%3E%3C/svg%3E">
 
@@ -247,7 +256,7 @@ body.short nav{margin:6px 0 4px}
 <div class="mute">Sounds are made inside the app, so they work without internet.</div>
 </div>
 <nav role="tablist">
-<button data-tab="learn" role="tab">Course</button><button data-tab="fingers" role="tab">Fingers</button><button data-tab="test" role="tab">Speed test</button><button data-tab="write" role="tab">Writing</button><button data-tab="game" role="tab">Word rain</button><button data-tab="progress" role="tab">Progress</button><button data-tab="quests" role="tab">Quests</button><button data-tab="kiko" role="tab">AI Coach</button>
+<button data-tab="learn" role="tab">Course</button><button data-tab="fingers" role="tab">Fingers</button><button data-tab="bengali" role="tab">Bengali</button><button data-tab="test" role="tab">Speed test</button><button data-tab="write" role="tab">Writing</button><button data-tab="game" role="tab">Word rain</button><button data-tab="progress" role="tab">Progress</button><button data-tab="quests" role="tab">Quests</button><button data-tab="kiko" role="tab">AI Coach</button>
 </nav>
 
 <section id="who" class="stack" hidden>
@@ -291,6 +300,7 @@ body.short nav{margin:6px 0 4px}
 <div class="meter"><div><b id="mWpm">0</b><span>net WPM</span></div><div><b id="mCombo">0</b><span>combo</span></div><div><b id="mAcc">100%</b><span>accuracy</span></div><div><b id="mErr">0</b><span>mistakes</span></div><div><b id="mTime">0:00</b><span id="mTimeL">time</span></div></div></div>
 <div class="bar" aria-label="Passage progress"><i id="runBar"></i></div>
 <div class="mute" id="tip"></div>
+<div class="sheet bnbar" id="bnBar" hidden><div class="bnrow"><span class="mute">Write this</span><div id="bnTarget" class="bn"></div></div><div class="bnrow"><span class="mute">You made</span><div id="bnLive" class="bn live"></div></div></div>
 <div class="sheet" id="passage"></div>
 <textarea id="entry" rows="2" placeholder="Click here and type. The clock starts with your first key." autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-label="Type the passage here"></textarea>
 <div class="row mute"><label><input type="checkbox" id="showHands"> Finger guide</label><label><input type="checkbox" id="showKb"> Keyboard guide</label><label>Text size <select id="size"><option>18</option><option selected>22</option><option>28</option></select></label><span id="finger"></span></div>
@@ -315,6 +325,7 @@ body.short nav{margin:6px 0 4px}
 <textarea id="gameIn" rows="1" placeholder="Type the word here" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-label="Type falling words"></textarea>
 </section>
 
+<section id="bengali" class="stack" hidden></section>
 <section id="fingers" class="stack" hidden>
 <div class="sheet stack"><h2>Which finger for which key?</h2><div class="mute">Click a key, or press it on your keyboard, and the finger lights up. Rest your fingers on the home row: A S D F and J K L ;</div>
 <div id="fHands" class="hands"></div><div id="fSay" class="fsay" role="status" aria-live="polite">Press any key to see its finger.</div>
@@ -606,10 +617,10 @@ $('pname').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();submitProfile()}
 $('pcancel').onclick=()=>{resetForm()};
 $('whoBtn').onclick=()=>show('who');
 
-const TABS=['learn','fingers','test','write','game','progress','quests','kiko','who'];
+const TABS=['learn','fingers','bengali','test','write','game','progress','quests','kiko','who'];
 function show(t){stopClock();stopGame();TABS.concat('run').forEach(x=>$(x).hidden=x!==t);document.body.classList.remove('running');
  document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===t));
- if(t==='progress')renderProgress();if(t==='quests')renderQuests();if(t==='fingers')renderFingers();if(t==='kiko')renderCoach();if(t==='learn')renderLessons();if(t==='who'){sure=null;resetForm();renderWho()}renderChip();
+ if(t==='progress')renderProgress();if(t==='quests')renderQuests();if(t==='fingers')renderFingers();if(t==='bengali')renderBengali();if(t==='kiko')renderCoach();if(t==='learn')renderLessons();if(t==='who'){sure=null;resetForm();renderWho()}renderChip();
  say({kiko:'Show me your history. We will fix one fault at a time.',who:'Choose your name, so your progress stays your own.',learn:'Welcome, '+(me().name||'student')+'! Press the big button to begin your next lesson.',test:'Pick a time and a text. Show me your speed!',write:'Write anything in your own words. I will check it for you.',game:'Catch the falling words before they land!',progress:'Here is how far you have come.',quests:'Finish missions and collect medals!',fingers:'Learn which finger presses each key.'}[t])}
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>show(b.dataset.tab));
 const say=t=>$('say').textContent=t;
@@ -882,7 +893,7 @@ const secs=()=>R.t0?((R.end||performance.now())-R.t0)/1000:0;
 function numbers(){const min=Math.max(secs(),1)/60;let ok=0;for(let i=0;i<R.prev.length;i++)if(R.prev[i]===R.target[i])ok++;
  return{wpm:R.t0?Math.round(ok/5/min):0,gross:R.t0?Math.round(R.typed/5/min):0,acc:R.typed?Math.round(R.good/R.typed*100):100,err:R.typed-R.good,kdph:R.t0?Math.round(R.typed/min*60):0,left:R.prev.length-ok}}
 function fmt(s){s=Math.max(0,Math.round(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
-function stats(){const n=numbers();$('mWpm').textContent=n.wpm;$('mAcc').textContent=n.acc+'%';$('mErr').textContent=n.err;
+function stats(){bnUpdate();const n=numbers();$('mWpm').textContent=n.wpm;$('mAcc').textContent=n.acc+'%';$('mErr').textContent=n.err;
  const f=Math.min(n.wpm,100);$('needle').style.transform='rotate('+f*1.8+'deg)';$('arc').setAttribute('stroke-dasharray',f+' 200');
  $('mCombo').textContent=R.combo;$('runBar').style.width=(R.cfg.secs?Math.min(100,secs()/R.cfg.secs*100):R.prev.length/R.target.length*100)+'%';
  $('mTime').textContent=fmt(R.cfg.secs?R.cfg.secs-secs():secs());
@@ -917,6 +928,7 @@ function finish(){R.done=true;R.end=performance.now();if(R.cfg.secs)R.end=Math.m
  for(const [k,v] of Object.entries(R.keys)){const s=S.keys[k]||(S.keys[k]={n:0,e:0});s.n+=v.n;s.e+=v.e;if(s.n>400){s.e=Math.round(s.e/2);s.n=Math.round(s.n/2)}}
  const entry={at:Date.now(),what:R.cfg.title.slice(0,40),wpm:n.wpm,acc:n.acc,sec:Math.round(secs()),k:bad.slice(0,5).map(x=>({c:x[0],e:x[1]})),w:missed.slice(0,8),back:R.back};
  S.history=S.history.concat(entry).slice(-200);
+ if(R.cfg.bn){S.bn=S.bn||{};const o=S.bn[R.cfg.title]||{wpm:0};S.bn[R.cfg.title]={wpm:Math.max(o.wpm,n.wpm),acc:n.acc,at:Date.now()}}
  let stars=0;const L=R.cfg.lesson!=null?LESSONS[R.cfg.lesson]:null;
  const full=R.cfg.secs?secs()>=R.cfg.secs-1||R.prev.length>=R.target.length:true;
  if(L&&full&&n.acc>=LEVELS[L[0]][2]&&R.prev.length){stars=n.wpm>=L[3]?(n.acc>=97?3:2):1;const o=S.lessons[R.cfg.lesson]||{stars:0,wpm:0};
@@ -1131,6 +1143,56 @@ function renderQuests(){const x=xpOf();let lv=1;while(x>=50*lv*lv)lv++;const lo=
  if(lastLevel&&lv>lastLevel){cheer(true);sfx('win')}lastLevel=lv;
  $('missions').replaceChildren(...todaysMissions().map(m=>{const v=m.v(),done=v>=m.max,d=el('div','mission'+(done?' done':''));const tick=el('span','tick',done?'✓':'');const t=el('div');t.style.flex='1';t.append(el('b','',m.t),el('div','mute',done?'Done! +bonus pride':(m.fmt?m.fmt(v):'Not yet')));const b=el('div','bar');const i=el('i');i.style.width=Math.min(100,v/m.max*100)+'%';b.append(i);d.append(tick,t,b);return d}));
  $('medals').replaceChildren(...MEDALS.map((m,i)=>{const on=m[2](),d=el('div','medal'+(on?'':' off'));const t=el('div');t.append(el('b','',m[0]),el('span','',m[1]));d.append(medalSvg(on,i),t);d.title=on?'Unlocked':'Locked';return d}))}
+
+
+/* Bengali typing: Avro Phonetic rules (own implementation of the basic rules) */
+const AV_V={rri:['ঋ','ৃ'],OU:['ঔ','ৌ'],OI:['ঐ','ৈ'],O:['ও','ো'],o:['অ',''],a:['আ','া'],i:['ই','ি'],I:['ঈ','ী'],u:['উ','ু'],U:['ঊ','ূ'],e:['এ','ে']};
+const AV_C={kh:'খ',gh:'ঘ',Ng:'ঙ',NG:'ঞ',ch:'ছ',jh:'ঝ',Th:'ঠ',Dh:'ঢ',th:'থ',dh:'ধ',ph:'ফ',bh:'ভ',sh:'শ',Sh:'ষ',Rh:'ঢ়',k:'ক',g:'গ',c:'চ',j:'জ',T:'ট',D:'ড',N:'ণ',t:'ত',d:'দ',n:'ন',p:'প',f:'ফ',b:'ব',v:'ভ',m:'ম',z:'য',r:'র',l:'ল',S:'শ',s:'স',h:'হ',R:'ড়',y:'য়',Y:'য়'};
+const AV_KEYS=[...Object.keys(AV_V),...Object.keys(AV_C),'ng'].sort((a,b)=>b.length-a.length);
+const BN_DIG='০১২৩৪৫৬৭৮৯';
+function avro(str){let out='',prev='start',i=0;str=String(str||'');
+ while(i<str.length){let m=null;for(const k of AV_KEYS)if(str.startsWith(k,i)){m=k;break}
+  if(m){i+=m.length;
+   if(m==='ng'){out+='ং';prev='mark';continue}
+   if(AV_V[m]){const v=AV_V[m];if(prev==='cons'){out+=v[1];prev='vowel'}else{out+=v[0];prev='vowel'}continue}
+   const c=AV_C[m];out+=(prev==='cons'?'্':'')+c;prev='cons';continue}
+  const ch=str[i++];
+  if(ch===' '||ch==='\n'){out+=ch;prev='start'}else if(ch==='.'){out+='।';prev='start'}else if(ch===':'){out+='ঃ';prev='mark'}else if(ch==='^'){out+='ঁ';prev='mark'}
+  else if(ch>='0'&&ch<='9'){out+=BN_DIG[+ch];prev='other'}else{out+=ch;prev='other'}}
+ return out.normalize('NFC')}
+const BN_LEVELS=[
+ {id:'v',title:'Vowels',tip:'Capital letters need Shift. OI, OU and rri are typed as three or two letters in a row.',n:22,items:[['অ','o'],['আ','a'],['ই','i'],['ঈ','I'],['উ','u'],['ঊ','U'],['এ','e'],['ঐ','OI'],['ও','O'],['ঔ','OU'],['ঋ','rri']]},
+ {id:'c',title:'Consonants',tip:'Some letters take two keys, like kh, gh, ch, th. Capital T, D, N, R and S are different letters from small t, d, n, r and s. Small c is চ and ch is ছ.',n:36,items:[['ক','k'],['খ','kh'],['গ','g'],['ঘ','gh'],['ঙ','Ng'],['চ','c'],['ছ','ch'],['জ','j'],['ঝ','jh'],['ঞ','NG'],['ট','T'],['ঠ','Th'],['ড','D'],['ঢ','Dh'],['ণ','N'],['ত','t'],['থ','th'],['দ','d'],['ধ','dh'],['ন','n'],['প','p'],['ফ','ph'],['ব','b'],['ভ','bh'],['ম','m'],['য','z'],['র','r'],['ল','l'],['শ','sh'],['ষ','Sh'],['স','s'],['হ','h'],['ড়','R'],['ঢ়','Rh'],['য়','y']]},
+ {id:'k',title:'Vowel signs (kar)',tip:'After a consonant, a vowel key becomes a sign: k + a = কা, k + i = কি.',n:24,items:[['কা','ka'],['কি','ki'],['কী','kI'],['কু','ku'],['কূ','kU'],['কে','ke'],['কৈ','kOI'],['কো','kO'],['কৌ','kOU'],['কৃ','krri'],['মা','ma'],['বি','bi'],['সু','su'],['দে','de'],['তো','tO'],['পা','pa'],['নী','nI'],['রে','re']]},
+ {id:'j',title:'Joint letters',tip:'Two consonants in a row join automatically (sk = স্ক). Type o between them to stop the joining.',n:20,items:[['স্ক','sk'],['প্ত','pt'],['ত্র','tr'],['স্ম','sm'],['ক্ত','kt'],['ন্ত','nt'],['ন্দ','nd'],['ম্প','mp'],['স্ত','st'],['স্থ','sth'],['কল্কাতা','kolkata'],['কলকাতা','kolokata'],['আম্রা','amra'],['আমরা','amora']]},
+ {id:'w',title:'Everyday words',tip:'Type the letters you see below. The Bengali word appears above as you go.',n:16,items:[['আমি','ami'],['তুমি','tumi'],['আমরা','amora'],['তোমরা','tOmora'],['বাংলা','bangla'],['গান','gan'],['গাই','gai'],['বই','boi'],['জল','jol'],['কলকাতা','kolokata'],['ভালো','bhalO'],['কথা','kotha'],['মা','ma'],['বাবা','baba'],['নাম','nam'],['দেশ','desh'],['ধান','dhan'],['ফুল','phul'],['পাখি','pakhi'],['নদী','nodI'],['আজ','aj'],['কাল','kal'],['স্কুল','skul'],['ছেলে','chele'],['মেয়ে','meye'],['বাড়ি','baRi'],['ঘর','ghor']]},
+ {id:'s',title:'Sentences',sent:1,tip:'Leave a space between words. Keep a steady rhythm.',n:3,items:[['আমি বাংলায় গান গাই','ami banglay gan gai'],['আমি ভালো আছি','ami bhalO achi'],['আজ আমার কাজ শেষ','aj amar kaj sheSh'],['আমি স্কুলে যাই','ami skule zai'],['আমি কলকাতায় থাকি','ami kolokatay thaki'],['এ আমার দেশ','e amar desh'],['বাংলা আমার ভাষা','bangla amar bhaSha']]},
+ {id:'o',title:'Office words',tip:'Words you meet in government files and courts.',n:14,items:[['আইন','ain'],['আদালত','adalot'],['বিচার','bicar'],['আবেদন','abedon'],['আদেশ','adesh'],['নথি','nothi'],['তারিখ','tarikh'],['পত্র','potro'],['স্মারক','smarok'],['বিভাগ','bibhag'],['দপ্তর','doptor'],['কাজ','kaj'],['দেশ','desh']]},
+ {id:'n',title:'Numbers',tip:'Avro turns the digits you type into Bengali digits.',n:10,items:[['২০২৬','2026'],['১৫','15'],['১০০','100'],['৫০০০','5000'],['৭৮৯','789'],['৩৪৫','345'],['১২','12'],['৬০','60'],['২৫','25'],['৯০৮','908']]}];
+function bnMake(lv,cfg){let pick;
+ if(lv.sent)pick=[...lv.items].sort(()=>Math.random()-.5).slice(0,lv.n);
+ else{pick=[];while(pick.length<lv.n)pick=pick.concat([...lv.items].sort(()=>Math.random()-.5));pick=pick.slice(0,lv.n)}
+ const bw=[],kw=[];pick.forEach(([b,k])=>{const bs=b.split(' '),ks=k.split(' ');bs.forEach((x,i)=>{bw.push(x);kw.push(ks[i])})});
+ cfg.bw=bw;return kw.join(' ')}
+function bnUpdate(){const bar=$('bnBar');if(!R||!R.cfg.bn||!R.cfg.bw){bar.hidden=true;return}bar.hidden=false;
+ const idx=(R.prev.match(/ /g)||[]).length;
+ if(R.bi!==idx||!R.bnBuilt){R.bi=idx;R.bnBuilt=1;$('bnTarget').replaceChildren(...R.cfg.bw.map((x,i)=>el('span',i<idx?'bd':i===idx?'bc':'',x+' ')))}
+ $('bnLive').textContent=avro(R.prev)||'…'}
+function bnStart(lv){const cfg={title:'Bengali: '+lv.title,back:'bengali',bn:lv.id,tip:lv.tip};cfg.make=()=>bnMake(lv,cfg);start(cfg)}
+function renderBengali(){const box=$('bengali');box.replaceChildren();
+ const head=el('div','sheet stack');head.append(el('h2','','Bengali typing (Avro Phonetic)'),
+  el('p','mute','You type English letters and this app turns them into Bengali, just like Avro Keyboard. Practise here and you can type Bengali anywhere.'),
+  el('p','mute','If you have Avro Keyboard installed, switch it to English while you practise here. The app does the Bengali for you.'));
+ const play=el('div','bnplay');const inp=el('input');inp.id='bnTry';inp.placeholder='Try it: type  ami bangla bhalobashi';inp.autocomplete='off';inp.spellcheck=false;
+ const out=el('div','bn live');out.id='bnOut';out.textContent='…';const cp=el('button','','Copy Bengali');
+ inp.oninput=()=>{out.textContent=avro(inp.value)||'…'};
+ cp.onclick=()=>{const t=avro(inp.value);if(!t)return;try{navigator.clipboard.writeText(t).then(()=>{cp.textContent='Copied';setTimeout(()=>cp.textContent='Copy Bengali',1200)},()=>{})}catch(e){}};
+ play.append(inp,out,cp);head.append(play);box.append(head);
+ const list=el('div','sheet stack');list.append(el('h3','','Lessons'));
+ const bn=S.bn||{};
+ BN_LEVELS.forEach((lv,i)=>{const b=el('button','bnlv');const best=bn['Bengali: '+lv.title];
+  b.append(el('b','',(i+1)+'. '+lv.title),el('span','mute',lv.items.slice(0,4).map(x=>x[0]).join('  ')),el('small','',best?'Best '+best.wpm+' WPM':'New'));
+  b.onclick=()=>bnStart(lv);list.append(b)});box.append(list)}
 
 /* Finger guide: hands, keyboard, chart and a quiz */
 const FNAME=['left little finger','left ring finger','left middle finger','left index finger','right index finger','right middle finger','right ring finger','right little finger'];
