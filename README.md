@@ -63,10 +63,16 @@ then encode each `.raw` file with ffmpeg: `ffmpeg -f s16le -ar 48000 -ac 2 -i na
 - `windows/`: the Windows installer (Go), the AI connect layer (`connect.html`), the song player (`music_files.html`) and build script.
 
 ## Download
-[Download TypingGuruSetup.zip (Windows, v3.4)](https://github.com/sourabhNaskar/typing-guru/raw/main/downloads/TypingGuruSetup.zip). Unzip it and run `TypingGuruSetup.exe`. If Windows warns, click "More info" then "Run anyway".
+[Download TypingGuruSetup.zip (Windows, v3.5)](https://github.com/sourabhNaskar/typing-guru/raw/main/downloads/TypingGuruSetup.zip). Unzip it and run `TypingGuruSetup.exe`. If Windows warns, click "More info" then "Run anyway".
 
 ## Testing
 Tested on a real Windows PC by the author (v3.1); v3.2 adds the live finger guide and a no-scroll laptop layout: install, start page, lessons, music and the app all work. If something breaks on your PC, please open an issue with the message you see.
+
+## Exam practice
+
+- Open the **Exam** tab. It has typing tests that follow the speed rules of real government exams: SSC CHSL (LDC/JSA 35 WPM, DEO 8,000 and DEO Grade A 15,000 key depressions an hour) and WBPSC Clerkship (20 WPM English, 10 WPM Bengali).
+- Each test ends with PASS or NOT YET, shows your speed and accuracy, and remembers your tries. The pass rule also needs 95% accuracy.
+- Rules change between notifications, so check the one for your exam.
 
 ## Bengali typing (Avro)
 

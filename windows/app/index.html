@@ -211,6 +211,12 @@ body.short nav{margin:6px 0 4px}
 #hnd .hff{fill:var(--sheet);fill-opacity:.28;stroke:var(--line);stroke-width:2.5;stroke-linejoin:round}
 #hnd .hff.on{fill:var(--accent);fill-opacity:.5;stroke:var(--accent);stroke-width:3.5}
 #hnd .hff.alt{fill:var(--accent);fill-opacity:.25;stroke:var(--accent);stroke-width:3}
+
+.exrow{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center;padding:12px 14px;border:1px solid var(--line,#0003);border-radius:12px}
+.exrow h3{margin:0 0 4px}.exrow .pass{color:var(--good,#2a9d5c);font-weight:700}.exrow .fail{color:var(--bad,#d33)}
+.exver{padding:14px 16px;border-radius:12px;border:2px solid;font-size:18px}.exver.ok{border-color:var(--good,#2a9d5c)}.exver.no{border-color:var(--bad,#d33)}
+.exver ul{font-size:14px;margin:8px 0 0}
+@media (max-width:700px){.exrow{grid-template-columns:1fr}}
 #bengali .bnplay{display:grid;grid-template-columns:1fr 1fr auto;gap:10px;align-items:center}
 #bengali .bnplay input{font:16px var(--mono)}
 .bn{font-family:'Noto Sans Bengali','Nirmala UI','Vrinda','Shonar Bangla','Kalpurush',sans-serif;font-size:26px;line-height:1.5;min-height:1.5em}
@@ -218,7 +224,7 @@ body.short nav{margin:6px 0 4px}
 .bnbar{display:flex;flex-direction:column;gap:2px;padding:8px 14px}.bnrow{display:flex;gap:12px;align-items:baseline}.bnrow .mute{width:70px;flex:none;font-size:12px}
 .bnrow .bn{font-size:28px}.bn .bd{opacity:.35}.bn .bc{background:var(--next);border-radius:6px;padding:0 4px}
 .bnlv{display:grid;grid-template-columns:200px 1fr auto;gap:12px;align-items:center;text-align:left;padding:10px 14px}.bnlv span.mute{font-family:'Noto Sans Bengali','Nirmala UI','Vrinda',sans-serif;font-size:20px}
-body.running .bnbar{padding:4px 12px}body.running .bnrow .bn{font-size:22px}
+.bnrow #bnLive{max-height:3.3em;overflow:hidden;line-height:1.5}.bnrow #bnTarget{max-height:3.3em;overflow-y:auto;line-height:1.5;scroll-behavior:auto}body.running .bnbar{padding:4px 12px}body.running .bnrow .bn{font-size:22px}
 @media (max-width:900px){#bengali .bnplay{grid-template-columns:1fr}}
 </style>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Cpath d='M17 52L12 8l36 20zM103 52l5-44-36 20z' fill='%23f58a3c'/%3E%3Cellipse cx='60' cy='66' rx='46' ry='40' fill='%23f58a3c'/%3E%3Cpath d='M16 72Q36 64 60 88Q84 64 104 72Q92 106 60 106Q28 106 16 72Z' fill='%23fff6ec'/%3E%3Cellipse cx='40' cy='64' rx='9' ry='12' fill='%232b2552'/%3E%3Cellipse cx='80' cy='64' rx='9' ry='12' fill='%232b2552'/%3E%3C/svg%3E">
@@ -256,7 +262,7 @@ body.running .bnbar{padding:4px 12px}body.running .bnrow .bn{font-size:22px}
 <div class="mute">Sounds are made inside the app, so they work without internet.</div>
 </div>
 <nav role="tablist">
-<button data-tab="learn" role="tab">Course</button><button data-tab="fingers" role="tab">Fingers</button><button data-tab="bengali" role="tab">Bengali</button><button data-tab="test" role="tab">Speed test</button><button data-tab="write" role="tab">Writing</button><button data-tab="game" role="tab">Word rain</button><button data-tab="progress" role="tab">Progress</button><button data-tab="quests" role="tab">Quests</button><button data-tab="kiko" role="tab">AI Coach</button>
+<button data-tab="learn" role="tab">Course</button><button data-tab="fingers" role="tab">Fingers</button><button data-tab="bengali" role="tab">Bengali</button><button data-tab="examp" role="tab">Exam</button><button data-tab="test" role="tab">Speed test</button><button data-tab="write" role="tab">Writing</button><button data-tab="game" role="tab">Word rain</button><button data-tab="progress" role="tab">Progress</button><button data-tab="quests" role="tab">Quests</button><button data-tab="kiko" role="tab">AI Coach</button>
 </nav>
 
 <section id="who" class="stack" hidden>
@@ -274,6 +280,7 @@ body.running .bnbar{padding:4px 12px}body.running .bnrow .bn{font-size:22px}
 <div class="stack" id="lessonList"></div>
 </section>
 
+<section id="examp" class="stack" hidden></section>
 <section id="test" class="stack" hidden>
 <div class="sheet stack">
 <div class="row">
@@ -617,10 +624,10 @@ $('pname').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();submitProfile()}
 $('pcancel').onclick=()=>{resetForm()};
 $('whoBtn').onclick=()=>show('who');
 
-const TABS=['learn','fingers','bengali','test','write','game','progress','quests','kiko','who'];
+const TABS=['learn','fingers','bengali','examp','test','write','game','progress','quests','kiko','who'];
 function show(t){stopClock();stopGame();TABS.concat('run').forEach(x=>$(x).hidden=x!==t);document.body.classList.remove('running');
  document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===t));
- if(t==='progress')renderProgress();if(t==='quests')renderQuests();if(t==='fingers')renderFingers();if(t==='bengali')renderBengali();if(t==='kiko')renderCoach();if(t==='learn')renderLessons();if(t==='who'){sure=null;resetForm();renderWho()}renderChip();
+ if(t==='progress')renderProgress();if(t==='quests')renderQuests();if(t==='fingers')renderFingers();if(t==='bengali')renderBengali();if(t==='examp')renderExam();if(t==='kiko')renderCoach();if(t==='learn')renderLessons();if(t==='who'){sure=null;resetForm();renderWho()}renderChip();
  say({kiko:'Show me your history. We will fix one fault at a time.',who:'Choose your name, so your progress stays your own.',learn:'Welcome, '+(me().name||'student')+'! Press the big button to begin your next lesson.',test:'Pick a time and a text. Show me your speed!',write:'Write anything in your own words. I will check it for you.',game:'Catch the falling words before they land!',progress:'Here is how far you have come.',quests:'Finish missions and collect medals!',fingers:'Learn which finger presses each key.'}[t])}
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>show(b.dataset.tab));
 const say=t=>$('say').textContent=t;
@@ -936,7 +943,8 @@ function finish(){R.done=true;R.end=performance.now();if(R.cfg.secs)R.end=Math.m
  say(L?(stars?'You passed with '+stars+' star'+(stars>1?'s':'')+'. I am proud of you!':'Not yet. Type slower and cleaner, then try again.'):n.acc<90?'Slow down. Clean typing comes first.':'Nice run! Press Ask AI coach to see what to improve.');
  R.stars=stars;sfx(L?(stars?'win':'lose'):(n.acc>=90?'win':'lose'));forget(R.cfg.title);save();renderToday();
  const box=$('result');box.hidden=false;
- const card=el('div','sheet stack');card.append(el('h2','',n.acc<90?'Slow down and aim for accuracy':n.wpm>=S.settings.target?'Well done, target reached':'Good work, keep building speed'));
+ const card=el('div','sheet stack');if(R.cfg.exm)card.append(examVerdict(n));
+ card.append(el('h2','',n.acc<90?'Slow down and aim for accuracy':n.wpm>=S.settings.target?'Well done, target reached':'Good work, keep building speed'));
  if(L){card.append(starsEl(stars));if(stars)cheer(stars>=2)}else if(n.acc>=90)cheer(false);
  const m=el('div','meter');[[n.wpm,'net WPM'],[n.gross,'gross WPM'],[n.acc+'%','accuracy'],[n.kdph,'key depressions/hour']].forEach(([a,b])=>{const d=el('div');d.append(el('b','',a),el('span','',b));m.append(d)});card.append(m);
  const ul=el('ul');const li=t=>ul.append(el('li','',t));
@@ -988,6 +996,44 @@ $('check').onclick=async()=>{const text=$('essay').value.trim(),out=$('feedback'
  if(arr(d.mistakes).length){card.append(el('h3','','Corrections'));const u=el('ul');arr(d.mistakes).forEach(m=>{const li=el('li');li.append(el('del','',String(m.wrong||'')),' → ',el('ins','',String(m.right||'')),el('div','mute',String(m.why||'')));u.append(li)});card.append(u)}
  list(card,'Work on',arr(d.improve));if(d.better){card.append(el('h3','','Improved version'),el('div','',String(d.better)))}
  drillButton(card,d.drill,'write');out.append(card)};
+
+
+/* Exam practice: official-style government typing tests */
+const EXAMS=[
+ {id:'ssc-ldc',name:'SSC CHSL: LDC / JSA / PA / SA (English)',type:'wpm',target:35,mins:10,len:2700,note:'35 WPM (about 10,500 key depressions an hour) in 10 minutes.'},
+ {id:'ssc-deo',name:'SSC CHSL: Data Entry Operator',type:'kdph',target:8000,mins:15,len:2100,note:'8,000 key depressions an hour in 15 minutes. The passage has about 2,000 to 2,200 keys.'},
+ {id:'ssc-deoa',name:'SSC CHSL: DEO Grade A',type:'kdph',target:15000,mins:15,len:3900,note:'15,000 key depressions an hour in 15 minutes. The passage has about 3,700 to 4,000 keys.'},
+ {id:'wb-en',name:'WBPSC Clerkship: English typing',type:'wpm',target:20,mins:10,len:1500,note:'20 words per minute in English. The exact time comes from your notification, so this practice uses 10 minutes.'},
+ {id:'wb-bn',name:'WBPSC Clerkship: Bengali typing (Avro)',type:'words',target:10,mins:10,bn:1,note:'10 words per minute in Bengali. You type Avro letters and the Bengali words show above.'}];
+const EXAM_ACC=95;
+function examText(len){let t='';const pool=[...TEXT.general,...TEXT.office,...TEXT.legal];while(t.length<len+200)t+=[...pool].sort(()=>Math.random()-.5).join(' ')+' ';t=t.slice(0,len);return t.slice(0,t.lastIndexOf(' ')>len*.9?t.lastIndexOf(' '):len)}
+function examStart(x,back){const cfg={title:'Exam: '+x.name,back:'examp',secs:x.mins*60,exam:!back,exm:x,tip:x.mins+' min. Need '+(x.type==='words'?x.target+' words/min':x.type==='kdph'?x.target.toLocaleString()+' keys/hour':x.target+' WPM')+' and '+EXAM_ACC+'% accuracy. '+(back?'Backspace on.':'Backspace off.')};
+ if(x.bn){cfg.bn='exam';const lv={items:[...BN_LEVELS.find(l=>l.id==='w').items,...BN_LEVELS.find(l=>l.id==='o').items],n:Math.ceil(x.target*x.mins*1.4),sent:0};cfg.make=()=>bnMake(lv,cfg)}
+ else cfg.make=()=>examText(x.len);
+ start(cfg)}
+function examVerdict(n){const x=R.cfg.exm,min=R.cfg.secs/60;let ok=0;for(let i=0;i<R.prev.length;i++)if(R.prev[i]===R.target[i])ok++;
+ const el_=Math.max(secs(),1)/60;let got,need,unit,speed;
+ if(x.type==='words'){const t=R.target.split(' '),p=R.prev.split(' ');let w=0;for(let i=0;i<p.length;i++)if(p[i]===t[i]&&(i<p.length-1||R.prev.length>=R.target.length||R.done&&i<p.length))w++;got=w;need=Math.round(x.target*min);unit='correct words';speed=Math.round(w/el_)+' words per minute'}
+ else if(x.type==='kdph'){got=ok;need=Math.round(x.target*min/60);unit='correct key depressions';speed=Math.round(ok/el_*60).toLocaleString()+' key depressions per hour'}
+ else{got=ok;need=Math.round(x.target*5*min);unit='correct keys';speed=Math.round(ok/5/el_)+' WPM'}
+ const acc=n.acc,pass=got>=need&&acc>=EXAM_ACC;
+ S.exam=S.exam||{};const o=S.exam[x.id]||{tries:0,passes:0,best:0};o.tries++;if(pass)o.passes++;o.best=Math.max(o.best||0,Math.round(got/need*100));o.last=pass;o.at=Date.now();S.exam[x.id]=o;save();
+ const b=el('div','exver '+(pass?'ok':'no'));b.append(el('b','',pass?'PASS: you reached the exam speed.':'NOT YET: keep practising.'));
+ const ul=el('ul');const li=t=>ul.append(el('li','',t));
+ li('Your speed: '+speed+'.');li('You typed '+got+' '+unit+'. The exam needs '+need+' in '+x.mins+' minutes.');
+ li('Accuracy: '+acc+'%. You need at least '+EXAM_ACC+'%.');
+ if(!pass){if(got<need)li('You need about '+Math.max(1,need-got)+' more '+unit+'. Type steadily and do not stop to look at the keyboard.');if(acc<EXAM_ACC)li('Too many mistakes. Slow down a little. Accuracy counts as much as speed.')}
+ b.append(ul);return b}
+function renderExam(){const box=$('examp');box.replaceChildren();
+ const head=el('div','sheet stack');head.append(el('h2','','Exam practice'),
+  el('p','mute','Practise with the speed rules of real government typing tests. Each test ends with PASS or NOT YET. Rules differ between notifications and years, so always check the one for your exam.'));
+ const lab=el('label','row'),cb=el('input');cb.type='checkbox';cb.id='exBack';cb.checked=true;lab.append(cb,' Allow backspace (like the SSC computer test). Turn off for a strict test.');head.append(lab);box.append(head);
+ const list=el('div','sheet stack');
+ EXAMS.forEach(x=>{const r=el('div','exrow'),L=el('div');L.append(el('h3','',x.name),el('div','mute',x.note));
+  const o=(S.exam||{})[x.id];L.append(el('div',o&&o.passes?'pass':'mute',o?(o.passes?'Passed '+o.passes+' of '+o.tries+' tries':'Tried '+o.tries+' time'+(o.tries>1?'s':'')+', best '+o.best+'% of the speed needed'):'Not tried yet'));
+  const g=el('button','go','Start exam');g.onclick=()=>examStart(x,cb.checked);r.append(L,g);list.append(r)});
+ box.append(list);
+ const src=el('div','sheet mute');src.textContent='Rules used: SSC CHSL skill test (LDC/JSA 35 WPM English, DEO 8,000 and DEO Grade A 15,000 key depressions an hour, 10 or 15 minutes) and WBPSC Clerkship (20 WPM English or 10 WPM Bengali). The 95% accuracy limit is a safe practice rule.';box.append(src)}
 
 /* test setup */
 $('kind').onchange=()=>{$('custom').hidden=$('kind').value!=='custom';$('customMsg').textContent=''};
@@ -1095,7 +1141,7 @@ const mainEl=document.querySelector('main');let fitQ=0;
 function fit(){fitQ=0;mainEl.style.zoom=1;const run=document.body.classList.contains('running'),res=$('result')&&!$('result').hidden;
  let z=Math.min(Math.max(innerWidth/1300,1),1.7);
  if(!run)z=Math.min(z,Math.max(innerHeight/700,.8));
- if(run){const kb=$('guide').getBoundingClientRect(),need=kb.bottom+scrollY+10;z=Math.min(innerWidth/1200,res?1.7:innerHeight/need,1.7);z=Math.max(z,.7)}
+ if(run){const kb=$('guide').getBoundingClientRect(),need=kb.bottom+scrollY+10;z=Math.min(innerWidth/1200,res?1.7:innerHeight/need,1.7);z=Math.max(z,$('bnBar').hidden?.7:.6)}
  z=Math.round(z*100)/100;document.body.classList.toggle('short',!run&&innerHeight/z<800);mainEl.style.setProperty('--mh',Math.floor(innerHeight/z)-1+'px');mainEl.style.zoom=z}
 const askFit=()=>{if(!fitQ)fitQ=requestAnimationFrame(fit)};
 addEventListener('resize',askFit);
@@ -1177,7 +1223,8 @@ function bnMake(lv,cfg){let pick;
 function bnUpdate(){const bar=$('bnBar');if(!R||!R.cfg.bn||!R.cfg.bw){bar.hidden=true;return}bar.hidden=false;
  const idx=(R.prev.match(/ /g)||[]).length;
  if(R.bi!==idx||!R.bnBuilt){R.bi=idx;R.bnBuilt=1;$('bnTarget').replaceChildren(...R.cfg.bw.map((x,i)=>el('span',i<idx?'bd':i===idx?'bc':'',x+' ')))}
- $('bnLive').textContent=avro(R.prev)||'…'}
+ {const c=$('bnTarget').querySelector('.bc');if(c){const t=$('bnTarget');t.scrollTop=Math.max(0,c.offsetTop-t.offsetTop-c.offsetHeight)}}
+ $('bnLive').textContent=avro(R.prev)||'…';$('bnLive').scrollTop=1e5;const h=bar.offsetHeight;if(R.bh!==h){R.bh=h;askFit()}}
 function bnStart(lv){const cfg={title:'Bengali: '+lv.title,back:'bengali',bn:lv.id,tip:lv.tip};cfg.make=()=>bnMake(lv,cfg);start(cfg)}
 function renderBengali(){const box=$('bengali');box.replaceChildren();
  const head=el('div','sheet stack');head.append(el('h2','','Bengali typing (Avro Phonetic)'),
