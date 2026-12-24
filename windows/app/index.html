@@ -207,10 +207,11 @@ body.short nav{margin:6px 0 4px}
 #finger{font-weight:800;color:var(--fg);margin-left:auto}
 #kbWrap{position:relative;padding-bottom:70px}#kbWrap.nohands{padding-bottom:0}#kbWrap.nohands #hnd{display:none}#kb{position:relative}
 #hnd{position:absolute;left:0;top:0;pointer-events:none;overflow:visible;z-index:2}
-#hnd .hp{fill:#ffcfae;fill-opacity:.16;stroke:#c8896a;stroke-opacity:.35;stroke-width:1.5;stroke-linejoin:round}
-#hnd .hff{fill:#ffcfae;fill-opacity:.2;stroke:#c8896a;stroke-opacity:.4;stroke-width:1.5;stroke-linejoin:round}
-#hnd .nl{fill:#fff;fill-opacity:.35;stroke:none}
-#hnd .hff.on{fill:var(--accent);fill-opacity:.5;stroke:var(--accent);stroke-opacity:.9;stroke-width:2.5}
+#hnd .hp{fill:url(#skinP);stroke:#b9795a;stroke-opacity:.32;stroke-width:1.3;stroke-linejoin:round}
+#hnd .hff{fill:url(#skinG);stroke:#b9795a;stroke-opacity:.38;stroke-width:1.3;stroke-linejoin:round}
+#hnd .cr{fill:none;stroke:#9a5f45;stroke-opacity:.28;stroke-width:1.1;stroke-linecap:round}
+#hnd .nl{fill:#fff4ee;fill-opacity:.55;stroke:#c98f74;stroke-opacity:.35;stroke-width:.8}
+#hnd .hff.on{fill:var(--accent);fill-opacity:.55;stroke:var(--accent);stroke-opacity:.9;stroke-width:2.5}
 #hnd .hff.alt{fill:var(--accent);fill-opacity:.28;stroke:var(--accent);stroke-opacity:.8;stroke-width:2}
 
 nav{gap:3px}nav button{padding-inline:8px;font-size:14px;gap:4px}.stk{display:flex;align-items:center;gap:4px;padding:3px 10px;border-radius:99px;border:1px solid var(--line);color:var(--mute,#888);font-size:14px}.stk svg{width:14px;height:16px}.stk.on{color:#ff7a1a;border-color:#ff7a1a}.stk b{color:inherit}
@@ -679,7 +680,7 @@ ROWS.forEach((r,i)=>{const row=el('div','kr');if(i===3){keyEls.ls=el('div','key 
 {const row=el('div','kr');keyEls[' ']=el('div','key wide','space');row.append(keyEls[' ']);$('kb').append(row)}
 
 /* Hands drawn over the on-screen keyboard: resting fingers stay on the home row, the next finger slides to its key */
-const HN={ready:0,cur:null,tip:[],tgt:[],th:[{},{}],tgtTh:[{},{}],base:[],thBase:[],act:-1,alt:-1,space:false,raf:0,last:0,tapUntil:0,fo:[],ff:[],tho:[],thf:[],w:30};
+const HN={tcr:[],ready:0,cur:null,tip:[],tgt:[],th:[{},{}],tgtTh:[{},{}],base:[],thBase:[],act:-1,alt:-1,space:false,raf:0,last:0,tapUntil:0,fo:[],ff:[],tho:[],thf:[],w:30};
 const SVN='http://www.w3.org/2000/svg';
 function hMk(tag,at,par){const e=document.createElementNS(SVN,tag);for(const k in at)e.setAttribute(k,at[k]);par.append(e);return e}
 const hCen=k=>({x:k.offsetLeft+k.offsetWidth/2,y:k.offsetTop+k.offsetHeight*.8});
@@ -687,11 +688,15 @@ const hRest=i=>hCen(keyEls['asdfjkl;'[i]]);
 function hBuild(){const kb=$('kb'),svg=$('hnd');HN.ready=0;if(!kb.offsetWidth||!keyEls.a)return;
  const W=kb.offsetWidth,H=kb.offsetHeight,w=Math.max(14,keyEls.a.offsetWidth*.5),by=H+4;HN.w=w;
  svg.setAttribute('width',W);svg.setAttribute('height',H+70);svg.setAttribute('viewBox','0 0 '+W+' '+(H+70));svg.replaceChildren();
+ {const df=hMk('defs',{},svg),g1=hMk('linearGradient',{id:'skinG',x1:0,y1:0,x2:1,y2:0},df),g2=hMk('linearGradient',{id:'skinP',x1:0,y1:0,x2:0,y2:1},df);
+  [[0,'#ffd7bb',.3],[.5,'#ffe3cf',.4],[1,'#eab08c',.3]].forEach(a=>hMk('stop',{offset:a[0],'stop-color':a[1],'stop-opacity':a[2]},g1));
+  [[0,'#f6c5a5',.34],[1,'#e8ad88',.2]].forEach(a=>hMk('stop',{offset:a[0],'stop-color':a[1],'stop-opacity':a[2]},g2))}
  const fan=[-12,-4,2,8,-8,-2,4,12],gp=hMk('g',{},svg),gf=hMk('g',{},svg),gt=hMk('g',{},svg);
  for(let i=0;i<8;i++){const r=hRest(i);HN.base[i]={x:r.x+fan[i],y:by}}
  for(const [a,b] of [[0,3],[4,7]]){const l=HN.base[a].x-w*.62,r=HN.base[b].x+w*.62;
-  hMk('path',{class:'hp',d:'M'+l+' '+by+'L'+r+' '+by+'L'+(r-8)+' '+(by+50)+'Q'+((l+r)/2)+' '+(by+66)+' '+(l+8)+' '+(by+50)+'Z'},gp)}
- for(let i=0;i<8;i++){HN.ff[i]=hMk('path',{class:'hff'},gf)}
+  const m=(l+r)/2,inner=a===0?r:l,sg=a===0?1:-1;hMk('path',{class:'hp',d:'M'+l+' '+by+'L'+r+' '+by+'C'+(r+5)+' '+(by+20)+' '+(r-2)+' '+(by+44)+' '+(r-16)+' '+(by+60)+'Q'+m+' '+(by+74)+' '+(l+16)+' '+(by+60)+'C'+(l+2)+' '+(by+44)+' '+(l-5)+' '+(by+20)+' '+l+' '+by+'Z'},gp);
+  hMk('path',{class:'cr',d:'M'+(l+10)+' '+(by+18)+'Q'+m+' '+(by+26)+' '+(r-10)+' '+(by+18)},gp)}
+ HN.cr=[];for(let i=0;i<8;i++){HN.ff[i]=hMk('path',{class:'hff'},gf);HN.cr[i]=hMk('path',{class:'cr'},gf)}
  HN.nl=[];for(let i=0;i<8;i++)HN.nl[i]=hMk('ellipse',{class:'nl',rx:w*.26,ry:w*.2},gf)
  const sp=keyEls[' '];HN.cx=(HN.base[3].x+HN.base[4].x)/2;{const g=(HN.base[4].x-HN.base[3].x)/2;HN.thBase=[{x:HN.cx-g+w*.9,y:by+44},{x:HN.cx+g-w*.9,y:by+44}]}
  for(let t=0;t<2;t++){HN.thf[t]=hMk('path',{class:'hff'},gt)}
@@ -708,8 +713,18 @@ function hAim(ch){const sp=keyEls[' '],sy=sp.offsetTop+sp.offsetHeight*.8;HN.act
 function hCap(el,x1,y1,x2,y2,w){const r=w/2,dx=x2-x1,dy=y2-y1,L=Math.hypot(dx,dy)||1,nx=-dy/L*r,ny=dx/L*r;
  el.setAttribute('d','M'+(x1+nx)+' '+(y1+ny)+'L'+(x2+nx)+' '+(y2+ny)+'A'+r+' '+r+' 0 0 0 '+(x2-nx)+' '+(y2-ny)+'L'+(x1-nx)+' '+(y1-ny)+'A'+r+' '+r+' 0 0 0 '+(x1+nx)+' '+(y1+ny)+'Z')}
 function hNail(e,b,t,w){const dx=t.x-b.x,dy=t.y-b.y,L=Math.hypot(dx,dy)||1,k=w*.32/L;e.setAttribute('cx',t.x-dx*k);e.setAttribute('cy',t.y-dy*k);e.setAttribute('transform','rotate('+(Math.atan2(dy,dx)*180/Math.PI+90)+' '+(t.x-dx*k)+' '+(t.y-dy*k)+')')}
-function hDrawAll(){if(!HN.ready)return;for(let i=0;i<8;i++){hCap(HN.ff[i],HN.base[i].x,HN.base[i].y,HN.tip[i].x,HN.tip[i].y,HN.w);hNail(HN.nl[i],HN.base[i],HN.tip[i],HN.w)}
- for(let t=0;t<2;t++){hCap(HN.thf[t],HN.thBase[t].x,HN.thBase[t].y,HN.th[t].x,HN.th[t].y,HN.w*.85);hNail(HN.tnl[t],HN.thBase[t],HN.th[t],HN.w*.85)}
+function hFing(el,cr,b,t,w,fi){const mx=(b.x+t.x)/2,my=(b.y+t.y)/2,dx=t.x-b.x,dy=t.y-b.y,L=Math.hypot(dx,dy)||1,ux=dx/L,uy=dy/L,nx=-uy,ny=ux;
+ const out=(fi<4?-1:1)*(fi%4===0||fi%4===3?1:.4),bend=Math.max(-16,Math.min(16,dx*.16))+out*3+Math.min(10,L*.05),cx=mx+nx*bend,cy=my+ny*bend;
+ const P=s=>({x:(1-s)*(1-s)*b.x+2*(1-s)*s*cx+s*s*t.x,y:(1-s)*(1-s)*b.y+2*(1-s)*s*cy+s*s*t.y}),D=s=>{const x=2*(1-s)*(cx-b.x)+2*s*(t.x-cx),y=2*(1-s)*(cy-b.y)+2*s*(t.y-cy),l=Math.hypot(x,y)||1;return {x:-y/l,y:x/l}};
+ const hw=s=>w*.5*(1.06-.3*s*s),N=9,Ls=[],Rs=[];
+ for(let k=0;k<=N;k++){const s=k/N,q=P(s),d=D(s),h=hw(s);Ls.push((q.x+d.x*h).toFixed(1)+' '+(q.y+d.y*h).toFixed(1));Rs.push((q.x-d.x*h).toFixed(1)+' '+(q.y-d.y*h).toFixed(1))}
+ const r=hw(1);el.setAttribute('d','M'+Ls.join('L')+'A'+r.toFixed(1)+' '+r.toFixed(1)+' 0 0 0 '+Rs[N]+'L'+Rs.slice(0,N).reverse().join('L')+'Z');
+ const c1=P(.4),c2=P(.7),d1=D(.4),d2=D(.7),h1=hw(.4)*.6,h2=hw(.7)*.55;
+ cr.setAttribute('d','M'+(c1.x+d1.x*h1)+' '+(c1.y+d1.y*h1)+'L'+(c1.x-d1.x*h1)+' '+(c1.y-d1.y*h1)+'M'+(c2.x+d2.x*h2)+' '+(c2.y+d2.y*h2)+'L'+(c2.x-d2.x*h2)+' '+(c2.y-d2.y*h2));
+ const e=P(.84),q=D(.84);return {x:e.x,y:e.y,a:Math.atan2(q.x,-q.y)*180/Math.PI}}
+function hNail2(e,o){e.setAttribute('cx',o.x);e.setAttribute('cy',o.y);e.setAttribute('transform','rotate('+(o.a)+' '+o.x+' '+o.y+')')}
+function hDrawAll(){if(!HN.ready)return;for(let i=0;i<8;i++){hNail2(HN.nl[i],hFing(HN.ff[i],HN.cr[i],HN.base[i],HN.tip[i],HN.w,i))}
+ for(let t=0;t<2;t++){if(!HN.tcr[t])HN.tcr[t]=HN.thf[t].parentNode.insertBefore(hMk('path',{class:'cr'},HN.thf[t].parentNode),HN.tnl[t]);hNail2(HN.tnl[t],hFing(HN.thf[t],HN.tcr[t],HN.thBase[t],HN.th[t],HN.w*1.0,t?7:0))}
  for(let i=0;i<8;i++){HN.ff[i].classList.toggle('on',i===HN.act);HN.ff[i].classList.toggle('alt',i===HN.alt)}
  for(let t=0;t<2;t++)HN.thf[t].classList.toggle('on',HN.space)}
 function hStep(now){HN.raf=0;if(!HN.ready)return;const dt=Math.min(64,now-(HN.last||now));HN.last=now;const a=1-Math.exp(-dt/60);let moving=false;
