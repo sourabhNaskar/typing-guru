@@ -63,10 +63,19 @@ then encode each `.raw` file with ffmpeg: `ffmpeg -f s16le -ar 48000 -ac 2 -i na
 - `windows/`: the Windows installer (Go), the AI connect layer (`connect.html`), the song player (`music_files.html`) and build script.
 
 ## Download
-[Download TypingGuruSetup.zip (Windows, v3.5)](https://github.com/sourabhNaskar/typing-guru/raw/main/downloads/TypingGuruSetup.zip). Unzip it and run `TypingGuruSetup.exe`. If Windows warns, click "More info" then "Run anyway".
+[Download TypingGuruSetup.zip (Windows, v3.6)](https://github.com/sourabhNaskar/typing-guru/raw/main/downloads/TypingGuruSetup.zip). Unzip it and run `TypingGuruSetup.exe`. If Windows warns, click "More info" then "Run anyway".
 
 ## Testing
 Tested on a real Windows PC by the author (v3.1); v3.2 adds the live finger guide and a no-scroll laptop layout: install, start page, lessons, music and the app all work. If something breaks on your PC, please open an issue with the message you see.
+
+## Train tab
+
+- **Daily warm-up:** 3 minutes of home row, your weak keys and common words, then an optional 1-minute test. It builds your streak.
+- **Key heatmap:** a keyboard coloured by your mistakes or your speed, with weak key drills of 1, 2 or 3 minutes.
+- **Race mode:** race a Tortoise, Fox or Hawk (set from your own pace) or your best run.
+- **Boss fights:** five bosses. Every right letter hurts the boss, every 3 mistakes cost a heart.
+- **Weekly plan and AI passages** are in the AI Coach tab. The plan also works without AI.
+- A streak counter in the header and 8 new badges.
 
 ## Exam practice
 
