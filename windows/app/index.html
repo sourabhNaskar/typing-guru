@@ -189,6 +189,28 @@ body.lowfx::before{background:linear-gradient(180deg,var(--bg),var(--bg2))}
 body.lowfx *,body.lowfx *::before{transition:none!important;box-shadow:none}
 body.lowfx .sheet,body.lowfx .hero{box-shadow:3px 3px 0 var(--pop)}body.lowfx button{box-shadow:2px 2px 0 var(--pop)}
 body.lowfx .stars svg.on{animation:none}
+
+/* ===== Quality upgrade: tiers, scenery, glass, smooth motion ===== */
+#scene{position:fixed;inset:0;z-index:-1;pointer-events:none;display:none;overflow:hidden;opacity:.85}
+#scene svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.fx-ultra #scene{display:block}
+#scene .sl{transform:translate3d(calc(var(--px,0)*var(--k,0)*1px),calc(var(--py,0)*var(--k,0)*.5px),0);will-change:transform}
+#scene .s0{--k:-4}#scene .s1{--k:-8}#scene .s2{--k:-14}#scene .s3{--k:-22}#scene .s4{--k:-32}#scene .s5{--k:-46}
+#scene .cl{animation:cdrift 140s linear infinite alternate;will-change:transform}#scene .c2{animation-duration:190s;animation-direction:alternate-reverse}#scene .c3{animation-duration:110s}
+@keyframes cdrift{from{transform:translate3d(-90px,0,0)}to{transform:translate3d(120px,0,0)}}
+body.running #scene .cl,.paused #scene .cl,.paused *{animation-play-state:paused!important}
+.fx-ultra main>section>.sheet,.fx-ultra #passage{background-color:color-mix(in srgb,var(--sheet) 84%,transparent);-webkit-backdrop-filter:blur(9px) saturate(1.2);backdrop-filter:blur(9px) saturate(1.2)}
+body.running.fx-ultra main>section>.sheet{-webkit-backdrop-filter:none;backdrop-filter:none;background-color:var(--sheet)}
+.fx-ultra header{background:transparent;text-shadow:0 1px 10px color-mix(in srgb,var(--sheet) 90%,transparent)}
+.fx-ultra .sheet{box-shadow:4px 5px 0 var(--pop),0 14px 30px -14px color-mix(in srgb,var(--pop) 55%,transparent)}
+main>section:not([hidden]){animation:secIn .26s cubic-bezier(.22,.9,.3,1)}
+@keyframes secIn{from{opacity:0;transform:translate3d(0,10px,0)}}
+#passage span{transition:color .12s,background-color .12s}
+#passage .c{animation:caret 1s ease-in-out infinite}@keyframes caret{50%{box-shadow:0 0 0 2px color-mix(in srgb,var(--next) 70%,transparent)}}
+.fx-ultra .key.hit{box-shadow:0 0 14px 2px color-mix(in srgb,var(--accent) 55%,transparent)}
+.lowfx main>section:not([hidden]){animation:none}.lowfx #passage .c{animation:none}.lowfx #scene{display:none}
+html{scrollbar-gutter:stable}main>section{overscroll-behavior:contain}
+@media (prefers-reduced-motion:reduce){main>section:not([hidden]){animation:none}#scene .cl{animation:none}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.001s!important;animation-iteration-count:1!important;transition-duration:.001s!important;scroll-behavior:auto!important}#fx{display:none}}
 
 /* App shell: header and tabs stay put, only the open panel scrolls, so nothing needs a page scroll on a laptop */
@@ -267,7 +289,7 @@ nav{gap:3px}nav button{padding-inline:8px;font-size:14px;gap:4px}.stk{display:fl
 <select id="mTrack" aria-label="Music"><option value="lofi">Sakura lo-fi (calm, for focus)</option><option value="pixel">Pixel quest (happy chiptune)</option><option value="piano">Moonlight piano (slow and soft)</option><option value="synth">Neon city (night drive)</option><option value="rain">Rainy window (cosy, rain and soft chords)</option><option value="dojo">Dojo drums (taiko and bamboo plucks)</option><option value="intro">TypingGuru theme (music by TypingGuru)</option><option value="euro">Euro4k theme (music by Euro4k)</option><option value="shuffle">Shuffle all songs</option></select>
 <label class="row">Volume <input type="range" id="mVol" min="0" max="100" aria-label="Music volume"></label>
 <div class="mute" id="mNow" role="status"></div></div>
-<div class="stack"><b>Graphics</b><select id="gfx" aria-label="Graphics quality"><option value="auto">Auto (best for this PC)</option><option value="high">High (all effects)</option><option value="low">Low (fastest, for older PCs)</option></select><div class="mute" id="gfxNow"></div></div>
+<div class="stack"><b>Graphics</b><select id="gfx" aria-label="Graphics quality"><option value="auto">Auto (best for this PC)</option><option value="ultra">Ultra (scenery, glass, sparkles)</option><option value="high">High (all effects)</option><option value="low">Low (fastest, for older PCs)</option></select><div class="mute" id="gfxNow"></div></div>
 <div class="mute">Sounds are made inside the app, so they work without internet.</div>
 </div>
 <nav role="tablist">
@@ -384,6 +406,18 @@ nav{gap:3px}nav button{padding-inline:8px;font-size:14px;gap:4px}.stk{display:fl
 <div class="row"><button id="reset">Reset my progress</button></div>
 </section>
 </main>
+<div id="scene" aria-hidden="true"><svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice">
+<defs><radialGradient id="sgSun"><stop offset="0" stop-color="var(--next)" stop-opacity=".9"/><stop offset="1" stop-color="var(--next)" stop-opacity="0"/></radialGradient>
+<linearGradient id="sgMist" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--bg2)" stop-opacity="0"/><stop offset="1" stop-color="var(--bg2)" stop-opacity=".9"/></linearGradient></defs>
+<g class="sl s0"><circle cx="1180" cy="210" r="190" fill="url(#sgSun)"/><circle cx="1180" cy="210" r="62" fill="var(--next)" fill-opacity=".55"/></g>
+<g class="sl s1"><g class="cl c1"><ellipse cx="260" cy="170" rx="150" ry="26" fill="var(--sheet)" fill-opacity=".5"/><ellipse cx="350" cy="150" rx="100" ry="22" fill="var(--sheet)" fill-opacity=".5"/></g><g class="cl c2"><ellipse cx="900" cy="110" rx="170" ry="24" fill="var(--sheet)" fill-opacity=".4"/><ellipse cx="1010" cy="90" rx="90" ry="18" fill="var(--sheet)" fill-opacity=".4"/></g><g class="cl c3"><ellipse cx="1420" cy="300" rx="130" ry="20" fill="var(--sheet)" fill-opacity=".4"/></g></g>
+<g class="sl s2"><path d="M-40 640 L180 520 L330 590 L520 430 L640 340 L720 300 L800 340 L930 450 L1090 560 L1240 500 L1400 590 L1660 520 L1660 900 L-40 900Z" fill="var(--accent)" fill-opacity=".16"/><path d="M640 340 L720 300 L800 340 L760 352 L720 336 L690 352Z" fill="var(--sheet)" fill-opacity=".55"/></g>
+<g class="sl s3"><path d="M-40 720 C140 640 300 690 460 650 C640 600 760 690 960 660 C1180 620 1340 700 1660 640 L1660 900 L-40 900Z" fill="var(--next)" fill-opacity=".1"/><path d="M-40 760 C200 700 360 760 560 730 C800 690 1000 770 1240 730 C1400 706 1540 740 1660 720 L1660 900 L-40 900Z" fill="var(--accent)" fill-opacity=".14"/>
+<g fill="var(--fg)" fill-opacity=".32"><rect x="1236" y="628" width="9" height="82"/><rect x="1316" y="628" width="9" height="82"/><path d="M1216 624 Q1280 608 1346 624 L1346 640 Q1280 626 1216 640Z"/><rect x="1236" y="650" width="89" height="7"/></g></g>
+<g class="sl s4"><path d="M-40 840 C260 780 420 850 700 820 C980 790 1160 860 1660 800 L1660 900 L-40 900Z" fill="var(--accent)" fill-opacity=".2"/><rect x="0" y="560" width="1600" height="340" fill="url(#sgMist)" opacity=".5"/></g>
+<g class="sl s5"><path d="M-10 -10 L-10 190 C60 150 110 100 190 78 C260 58 330 20 420 -10Z" fill="var(--fg)" fill-opacity=".18"/><path d="M0 70 C90 70 160 60 250 20 M70 60 C110 100 150 120 210 130 M150 50 C190 70 260 80 300 60" stroke="var(--fg)" stroke-opacity=".4" stroke-width="5" fill="none" stroke-linecap="round"/>
+<g fill="var(--petal)" fill-opacity=".85"><circle cx="110" cy="74" r="18"/><circle cx="150" cy="96" r="14"/><circle cx="210" cy="132" r="17"/><circle cx="250" cy="22" r="15"/><circle cx="300" cy="60" r="16"/><circle cx="190" cy="64" r="13"/><circle cx="70" cy="110" r="14"/><circle cx="340" cy="26" r="12"/><circle cx="130" cy="140" r="11"/></g></g>
+</svg></div>
 
 <style>
 #connect{position:fixed;inset:0;z-index:50;background:rgba(20,15,46,.75);display:flex;align-items:center;justify-content:center;padding:16px;overflow:auto}
@@ -953,7 +987,7 @@ $('entry').addEventListener('input',()=>{if(!R||R.done)return;
  const now=performance.now();if(!R.t0&&v){R.t0=now-(R.elapsed||0);clock=setInterval(stats,250)}
  if(v.length<p.length)click('del');
  R.back+=p.length-c;
- for(let i=c;i<v.length;i++){const want=R.target[i],ok=v[i]===want;R.typed++;if(ok){R.good++;R.combo++;if(R.combo%50===0){say(R.combo+' correct in a row. Amazing!');sfx('sparkle');cheer(false)}}else{R.errAt.add(i);if(R.combo>=20)say('Combo broken. Breathe and continue.');R.combo=0}
+ for(let i=c;i<v.length;i++){const want=R.target[i],ok=v[i]===want;R.typed++;if(ok){R.good++;R.combo++;if(R.combo%50===0){say(R.combo+' correct in a row. Amazing!');sfx('sparkle');cheer(false)}else if(R.combo%10===0)spark();}else{R.errAt.add(i);if(R.combo>=20)say('Combo broken. Breathe and continue.');R.combo=0}
   const k=R.keys[want]||(R.keys[want]={n:0,e:0,ms:0,m:0});k.n++;if(!ok)k.e++;
   if(v.length-c===1&&R.last&&now-R.last<2000){k.ms+=now-R.last;k.m++}click(ok,v[i])}
  R.last=now;R.prev=v;paint(c,Math.max(v.length,p.length));stats();
@@ -1185,8 +1219,11 @@ document.fonts&&document.fonts.ready.then(askFit);askFit();
 /* Graphics level: Auto turns effects down on weak PCs (4 cores or fewer, or 4 GB memory or less) */
 const GFX='typingGuruGfx';let gfxPick='auto';try{gfxPick=localStorage.getItem(GFX)||'auto'}catch(e){}
 const weak=()=>(navigator.hardwareConcurrency||8)<=4||(navigator.deviceMemory||8)<=4;
-const lowFx=()=>gfxPick==='low'||(gfxPick==='auto'&&weak());
-function applyGfx(){document.body.classList.toggle('lowfx',lowFx());$('gfx').value=gfxPick;$('gfxNow').textContent=lowFx()?'Now using Low: no falling petals, no motion effects.':'Now using High: all effects on.';askFit()}
+const TIERK='typingGuruTier';let autoTier='high';try{autoTier=localStorage.getItem(TIERK)||'high'}catch(e){}
+const tier=()=>gfxPick==='auto'?(weak()?'low':autoTier):gfxPick;
+const lowFx=()=>tier()==='low';
+const TIERNOTE={low:'Now using Low: no falling petals, no motion effects.',high:'Now using High: all effects on.',ultra:'Now using Ultra: animated scenery, glass panels and sparkles.'};
+function applyGfx(note){const t=tier();document.body.classList.toggle('lowfx',t==='low');document.body.classList.toggle('fx-ultra',t==='ultra');fSize();$('gfx').value=gfxPick;$('gfxNow').textContent=(TIERNOTE[t]||'')+(gfxPick==='auto'?' (chosen automatically)':'')+(note?' '+note:'');askFit()}
 $('gfx').onchange=e=>{gfxPick=e.target.value;try{localStorage.setItem(GFX,gfxPick)}catch(x){}applyGfx()};
 
 /* Quests: XP and levels, three daily missions, and medals. All worked out from your saved history. */
@@ -1473,7 +1510,7 @@ function starsEl(n){const w=el('div','stars');w.setAttribute('role','img');w.set
 /* HD effects canvas: scaled to the screen's real pixels, runs only while something is flying */
 const fx=document.createElement('canvas');fx.id='fx';fx.setAttribute('aria-hidden','true');document.body.append(fx);
 const fctx=fx.getContext('2d');let FP=[],fRun=0,fDpr=1;
-function fSize(){fDpr=Math.min(window.devicePixelRatio||1,1.5);fx.width=Math.round(innerWidth*fDpr);fx.height=Math.round(innerHeight*fDpr)}fSize();addEventListener('resize',fSize);
+function fSize(){fDpr=Math.min(window.devicePixelRatio||1,typeof tier==='function'&&tier()==='ultra'?2:1.5);fx.width=Math.round(innerWidth*fDpr);fx.height=Math.round(innerHeight*fDpr)}fSize();addEventListener('resize',fSize);
 const FCOL=['#ff7fb4','#ffd23f','#6ee7b7','#7cc4ff','#c4a5ff','#ff9a5c'];
 function burst(x,y,n=60,spread=1){if(n<=0||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
  for(let i=0;i<n;i++){const a=Math.random()*Math.PI*2,v=(4+Math.random()*9)*spread;FP.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-5,r:4+Math.random()*6,rot:Math.random()*6,vr:(Math.random()-.5)*.4,c:FCOL[i%FCOL.length],life:1,k:i%3})}
@@ -1487,7 +1524,29 @@ function fStep(){fctx.setTransform(fDpr,0,0,fDpr,0,0);fctx.clearRect(0,0,innerWi
 function cheer(big){if(lowFx()){const f=$('fox');if(f){f.classList.remove('cheer')}burst(innerWidth*.5,innerHeight*.4,big?40:0,.8);return}const f=$('fox');if(f){f.classList.remove('cheer');void f.getBoundingClientRect();f.classList.add('cheer')}
  const w=innerWidth,h=innerHeight;if(big){burst(w*.3,h*.35,70);burst(w*.7,h*.35,70);setTimeout(()=>burst(w*.5,h*.28,80,1.2),220)}else burst(w*.5,h*.4,40,.8)}
 
-applyGfx();
+
+/* Auto quality: quick speed test, then a guard that steps down if the app gets slow */
+function frameProbe(ms,cb){const d=[];let last=0,t0=0;const cv=document.createElement('canvas');cv.width=640;cv.height=360;const c=cv.getContext('2d');
+ const step=t=>{if(!t0)t0=t;if(last)d.push(t-last);last=t;
+  c.clearRect(0,0,640,360);for(let i=0;i<46;i++){const g=c.createRadialGradient(80+i*11,180+Math.sin(t/300+i)*90,2,80+i*11,180,60);g.addColorStop(0,'rgba(255,120,180,.8)');g.addColorStop(1,'rgba(255,120,180,0)');c.fillStyle=g;c.fillRect(0,0,640,360)}
+  if(t-t0<ms&&!document.hidden)requestAnimationFrame(step);else cb(d)};requestAnimationFrame(step)}
+function runBench(){if(gfxPick!=='auto'||weak()||!$('run').hidden)return;
+ frameProbe(700,d=>{if(d.length<10)return;d.sort((a,b)=>a-b);const med=d[d.length>>1],p90=d[Math.floor(d.length*.9)];
+  const t=(med<=18&&p90<=26)?'ultra':'high';autoTier=t;try{localStorage.setItem(TIERK,t)}catch(e){}applyGfx();guard()})}
+let guardOn=0;
+function guard(){if(guardOn||gfxPick!=='auto'||tier()!=='ultra')return;guardOn=1;let win=[],last=0,bad=0,good=0,n=0;
+ const step=t=>{if(tier()!=='ultra'||gfxPick!=='auto'){guardOn=0;return}
+  if(last&&!document.hidden&&t-last<500)win.push(t-last);last=t;
+  if(win.length>=90){const a=win.reduce((x,y)=>x+y,0)/win.length;win=[];if(a>24){bad++;good=0}else{good++;bad=0}n++;
+   if(bad>=2){autoTier='high';try{localStorage.setItem(TIERK,'high')}catch(e){}guardOn=0;applyGfx('Lowered to High because the app was running slowly.');return}
+   if(good>=6){guardOn=0;return}}
+  requestAnimationFrame(step)};requestAnimationFrame(step)}
+{let pend=0;const sc=$('scene');addEventListener('pointermove',e=>{if(!document.body.classList.contains('fx-ultra')||pend)return;pend=1;const x=e.clientX,y=e.clientY;requestAnimationFrame(()=>{pend=0;sc.style.setProperty('--px',(x/innerWidth*2-1).toFixed(3));sc.style.setProperty('--py',(y/innerHeight*2-1).toFixed(3))})},{passive:true})}
+document.addEventListener('visibilitychange',()=>document.body.classList.toggle('paused',document.hidden));
+function spark(){if(tier()==='low'||matchMedia('(prefers-reduced-motion:reduce)').matches||!R)return;const c=$('passage').children[Math.min(R.prev.length,$('passage').children.length-1)];if(!c)return;const b=c.getBoundingClientRect(),x=b.left+b.width/2,y=b.top+b.height/2;
+ for(let i=0;i<10;i++){const a=Math.random()*Math.PI*2,v=1.5+Math.random()*3.5;FP.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-2,r:2+Math.random()*3,rot:Math.random()*6,vr:(Math.random()-.5)*.3,c:FCOL[i%FCOL.length],life:.7,k:0})}
+ if(!fRun){fRun=1;fx.style.display='block';requestAnimationFrame(fStep)}}
+applyGfx();setTimeout(()=>{runBench();guard()},1500);
 for(let i=0;i<9;i++){const d=el('div','petal'+(i%4===0?' l':i%3===0?' s':''));d.style.left=Math.random()*96+'vw';d.style.animationDuration=9+Math.random()*10+'s';d.style.animationDelay=-Math.random()*18+'s';d.setAttribute('aria-hidden','true');document.body.append(d)}
 /* Windows desktop app: install button and app icon */
 function appIcon(){const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');

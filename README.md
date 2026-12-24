@@ -27,6 +27,10 @@ The app needs Microsoft Edge or Google Chrome, which most PCs already have.
 
 To remove it, use **Settings > Apps > Installed apps > Typing Guru**.
 
+## Graphics (v3.7)
+- New **Ultra** option in the Graphics setting: moving anime scenery, glass panels, sparkles on combos.
+- **Auto** mode tests your PC for under a second and picks Ultra only if it runs smoothly; if it gets slow it drops to High by itself.
+
 ## AI coach (optional, free)
 1. Open [Google AI Studio](https://aistudio.google.com/apikey), sign in and press **Create API key**.
 2. In the app, click **Connect Gemini (free)**, paste the key and press **Connect**.
@@ -63,7 +67,7 @@ then encode each `.raw` file with ffmpeg: `ffmpeg -f s16le -ar 48000 -ac 2 -i na
 - `windows/`: the Windows installer (Go), the AI connect layer (`connect.html`), the song player (`music_files.html`) and build script.
 
 ## Download
-[Download TypingGuruSetup.zip (Windows, v3.6.2)](https://github.com/sourabhNaskar/typing-guru/raw/main/downloads/TypingGuruSetup.zip). Unzip it and run `TypingGuruSetup.exe`. If Windows warns, click "More info" then "Run anyway".
+[Download TypingGuruSetup.zip (Windows, v3.7.0)](https://github.com/sourabhNaskar/typing-guru/raw/main/downloads/TypingGuruSetup.zip). Unzip it and run `TypingGuruSetup.exe`. If Windows warns, click "More info" then "Run anyway".
 
 ## Testing
 Tested on a real Windows PC by the author (v3.1); v3.2 adds the live finger guide and a no-scroll laptop layout: install, start page, lessons, music and the app all work. If something breaks on your PC, please open an issue with the message you see.
