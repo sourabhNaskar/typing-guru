@@ -68,6 +68,13 @@ then encode each `.raw` file with ffmpeg: `ffmpeg -f s16le -ar 48000 -ac 2 -i na
 ## Testing
 Tested on a real Windows PC by the author (v3.1); v3.2 adds the live finger guide and a no-scroll laptop layout: install, start page, lessons, music and the app all work. If something breaks on your PC, please open an issue with the message you see.
 
+## Small installer (.bat)
+
+- `downloads/TypingGuru-Setup.bat` is only a few KB. It downloads the app from this repo when you run it, so the file size never matters.
+- Double-click it, wait for **Done**, and a Desktop and Start menu shortcut appear. Windows 10 or 11 with Edge or Chrome is needed, plus internet for the first run.
+- To update, run the same file again. To remove, use Windows Settings > Apps, or run `TypingGuru.bat --uninstall` from the install folder.
+- If Windows shows a blue warning, press **More info** then **Run anyway**.
+
 ## Train tab
 
 - **Daily warm-up:** 3 minutes of home row, your weak keys and common words, then an optional 1-minute test. It builds your streak.
