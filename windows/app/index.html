@@ -258,6 +258,14 @@ nav{gap:3px}nav button{padding-inline:8px;font-size:14px;gap:4px}.stk{display:fl
 .bnrow #bnLive{max-height:3.3em;overflow:hidden;line-height:1.5}.bnrow #bnTarget{max-height:3.3em;overflow-y:auto;line-height:1.5;scroll-behavior:auto}body.running .bnbar{padding:4px 12px}body.running .bnrow .bn{font-size:22px}
 @media (max-width:900px){#bengali .bnplay{grid-template-columns:1fr}}
 
+
+/* Blind mode, replay */
+body.blind #guide,body.blind #finger{display:none}
+#replay{position:fixed;inset:0;z-index:80;display:grid;place-items:center;background:rgba(20,10,40,.62)}
+#replay .rpbox{width:min(920px,94vw);max-height:90vh;overflow:auto}
+#rpPass{font:400 var(--size,22px)/2 var(--mono);height:calc(5em + 30px);overflow:hidden;white-space:pre-wrap;overflow-wrap:break-word;user-select:none;border:2px solid var(--line,#2b2350);border-radius:12px;padding:8px 12px;background:var(--sheet,#fff)}
+#rpPass .y{color:var(--ok)}#rpPass .n{color:var(--bad);background:var(--badbg);text-decoration:underline}#rpPass .c{background:var(--next);color:var(--nextfg);border-radius:4px}
+#rpBar{width:100%}
 </style>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Cpath d='M17 52L12 8l36 20zM103 52l5-44-36 20z' fill='%23f58a3c'/%3E%3Cellipse cx='60' cy='66' rx='46' ry='40' fill='%23f58a3c'/%3E%3Cpath d='M16 72Q36 64 60 88Q84 64 104 72Q92 106 60 106Q28 106 16 72Z' fill='%23fff6ec'/%3E%3Cellipse cx='40' cy='64' rx='9' ry='12' fill='%232b2552'/%3E%3Cellipse cx='80' cy='64' rx='9' ry='12' fill='%232b2552'/%3E%3C/svg%3E">
 
@@ -345,7 +353,7 @@ nav{gap:3px}nav button{padding-inline:8px;font-size:14px;gap:4px}.stk{display:fl
 <div class="sheet bnbar funbar" id="bnBar" hidden><div class="bnrow"><span class="mute">Write this</span><div id="bnTarget" class="bn"></div></div><div class="bnrow"><span class="mute">You made</span><div id="bnLive" class="bn live"></div></div></div>
 <div class="sheet" id="passage"></div>
 <textarea id="entry" rows="2" placeholder="Click here and type. The clock starts with your first key." autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-label="Type the passage here"></textarea>
-<div class="row mute"><label><input type="checkbox" id="showHands"> Finger guide</label><label><input type="checkbox" id="showKb"> Keyboard guide</label><label>Text size <select id="size"><option>18</option><option selected>22</option><option>28</option></select></label><span id="finger"></span></div>
+<div class="row mute"><label><input type="checkbox" id="showHands"> Finger guide</label><label><input type="checkbox" id="showKb"> Keyboard guide</label><label title="Hides the keyboard, hands and key hints so you learn to type without looking"><input type="checkbox" id="blind"> Hide keys (blind mode)</label><label title="Says each word out loud when you reach it"><input type="checkbox" id="voice"> Read words aloud</label><label>Text size <select id="size"><option>18</option><option selected>22</option><option>28</option></select></label><span id="finger"></span></div>
 <div id="guide"><div id="kbWrap"><div id="kb"></div><svg id="hnd" aria-hidden="true"></svg></div></div>
 <div id="result" class="stack" hidden></div>
 </section>
@@ -1079,7 +1087,7 @@ function start(cfg,saved){stopClock();stopGame();
  if(!saved)forget(cfg.title);
  TABS.forEach(x=>$(x).hidden=true);$('run').hidden=false;document.body.classList.add('running');scrollTo(0,0);$('runTitle').textContent=cfg.title;
  if(!Array.isArray(S.seenM))S.seenM=MEDALS.filter(m=>m[2]()).map(m=>m[0]);
- R={cfg,combo:0,target,prev:'',t0:0,typed:0,good:0,back:0,errAt:new Set(),keys:{},last:0,done:false};funInit();
+ R={cfg,combo:0,target,prev:'',t0:0,typed:0,good:0,back:0,errAt:new Set(),keys:{},last:0,done:false,log:[]};spoken=-1;setTimeout(voiceNext,50);funInit();
  $('passage').replaceChildren(...[...target].map(c=>el('i','',c)));$('passage').scrollTop=0;
  $('entry').value='';$('entry').disabled=false;$('result').hidden=true;$('result').replaceChildren();
  if(saved){Object.assign(R,{prev:saved.prev,typed:saved.typed,good:saved.good,back:saved.backs,errAt:new Set(saved.errAt),keys:JSON.parse(JSON.stringify(saved.keys)),elapsed:saved.sec*1000});$('entry').value=saved.prev}
@@ -1089,7 +1097,7 @@ $('again').onclick=()=>R&&start(R.cfg);$('quit').onclick=()=>show(R?R.cfg.back:'
 function paint(a,b){const s=$('passage').children,v=R.prev;
  for(let i=a;i<=Math.min(b+1,s.length-1);i++)s[i].className=i<v.length?(v[i]===R.target[i]?'y':'n'):i===v.length?'c':'';
  const cur=s[Math.min(v.length,s.length-1)];if(cur)$('passage').scrollTop=Math.max(0,cur.offsetTop-cur.offsetHeight*2);
- hint(R.done?null:R.target[v.length])}
+ hint(R.done?null:R.target[v.length]);voiceNext()}
 const secs=()=>R.t0?((R.end||performance.now())-R.t0)/1000:0;
 function numbers(){const min=Math.max(secs(),1)/60;let ok=0;for(let i=0;i<R.prev.length;i++)if(R.prev[i]===R.target[i])ok++;
  return{wpm:R.t0?Math.round(ok/5/min):0,gross:R.t0?Math.round(R.typed/5/min):0,acc:R.typed?Math.round(R.good/R.typed*100):100,err:R.typed-R.good,kdph:R.t0?Math.round(R.typed/min*60):0,left:R.prev.length-ok}}
@@ -1115,12 +1123,48 @@ $('entry').addEventListener('input',()=>{if(!R||R.done)return;
  const now=performance.now();if(!R.t0&&v){R.t0=now-(R.elapsed||0);clock=setInterval(stats,250)}
  if(v.length<p.length)click('del');
  R.back+=p.length-c;
+ {const ms=Math.round(now-R.t0);for(let j=0;j<p.length-c;j++)R.log.push([ms,'\b']);for(let i=c;i<v.length;i++)R.log.push([ms,v[i]])}
  for(let i=c;i<v.length;i++){const want=R.target[i],ok=v[i]===want;R.typed++;if(ok){R.good++;R.combo++;if(R.combo%50===0){say(R.combo+' correct in a row. Amazing!');sfx('sparkle');cheer(false)}else if(R.combo%10===0)spark();}else{R.errAt.add(i);if(R.combo>=20)say('Combo broken. Breathe and continue.');R.combo=0}
   const k=R.keys[want]||(R.keys[want]={n:0,e:0,ms:0,m:0});k.n++;if(!ok)k.e++;
   if(v.length-c===1&&R.last&&now-R.last<2000){k.ms+=now-R.last;k.m++}click(ok,v[i])}
  R.last=now;R.prev=v;paint(c,Math.max(v.length,p.length));stats();
  if(!R.done&&v.length>=R.target.length)finish()});
 function missedWords(){const out=[];let at=0;for(const w of R.target.split(' ')){for(let i=at;i<at+w.length;i++)if(R.errAt.has(i)){out.push(w);break}at+=w.length+1}return [...new Set(out)].slice(0,20)}
+
+/* Voice-over, replay */
+const POOLSET=new Set(POOL.map(w=>w.toLowerCase()).concat(WORDS));let spoken=-1;
+function speakWord(w){if(!('speechSynthesis' in window))return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(w);u.lang='en-US';u.rate=.85;speechSynthesis.speak(u)}catch(e){}}
+function voiceNext(){if(!S.settings.voice||!R||R.done||R.cfg.bn)return;const v=R.prev.length,t=R.target;if(v>0&&t[v-1]!==' ')return;if(v===spoken)return;spoken=v;let e=t.indexOf(' ',v);if(e<0)e=t.length;const w=t.slice(v,e).replace(/[^A-Za-z']/g,'');if(w.length>=2&&POOLSET.has(w.toLowerCase()))speakWord(w)}
+const repKey=()=>lsKey(P.active)+':replays';
+const repLoad=()=>{try{return JSON.parse(localStorage.getItem(repKey())||'[]')}catch(e){return[]}};
+function repSave(rp){try{localStorage.setItem(repKey(),JSON.stringify(repLoad().concat(rp).slice(-8)))}catch(e){}}
+function replayAt(ev,T){let s='';for(const [t,c] of ev){if(t>T)break;if(c==='\b')s=s.slice(0,-1);else s+=c}return s}
+function openReplay(rp){const old=$('replay');if(old)old.remove();
+ const ev=rp.ev,dur=(ev.length?ev[ev.length-1][0]:0)+600,ov=el('div');ov.id='replay';ov.setAttribute('role','dialog');ov.setAttribute('aria-label','Session replay');
+ const box=el('div','sheet stack rpbox'),head=el('div','row');head.style.justifyContent='space-between';
+ const close=()=>{cancelAnimationFrame(raf);ov.remove();document.removeEventListener('keydown',esc)},cb=el('button','','Close');cb.onclick=close;
+ const esc=e=>{if(e.key==='Escape')close()};document.addEventListener('keydown',esc);
+ head.append(el('h2','','Replay: '+rp.what),cb);
+ const pass=el('div');pass.id='rpPass';const spans=[...rp.t].map(ch=>{const x=el('span','',ch);pass.append(x);return x});
+ const info=el('div','mute'),bar=el('input');bar.type='range';bar.min=0;bar.max=dur;bar.value=0;bar.id='rpBar';bar.setAttribute('aria-label','Replay position');
+ const ctr=el('div','row'),pb=el('button','go','Play'),sp=el('select');sp.id='rpSpeed';[['1x',1],['2x',2],['4x',4]].forEach(([a,b])=>{const o=el('option','',a);o.value=b;sp.append(o)});
+ const rs=el('button','','Restart');ctr.append(pb,rs,el('span','mute','Speed'),sp);
+ let T=0,playing=false,last=0,raf=0;
+ const render=()=>{const s=replayAt(ev,T);let ok=0;spans.forEach((x,i)=>{x.className=i<s.length?(s[i]===rp.t[i]?'y':'n'):i===s.length?'c':'';if(i<s.length&&s[i]===rp.t[i])ok++});
+  const c=spans[Math.min(s.length,spans.length-1)];if(c)pass.scrollTop=Math.max(0,c.offsetTop-c.offsetHeight*2);
+  info.textContent='Time '+fmt(T/1000)+' of '+fmt(dur/1000)+' · typed '+s.length+' of '+rp.t.length+' characters · speed so far '+Math.round(ok/5/(Math.max(T,2000)/60000))+' WPM';bar.value=T};
+ const tick=ts=>{if(!playing)return;T=Math.min(dur,T+(ts-last)*(+sp.value));last=ts;render();if(T>=dur){playing=false;pb.textContent='Play again';return}raf=requestAnimationFrame(tick)};
+ const play=()=>{if(T>=dur)T=0;playing=true;pb.textContent='Pause';last=performance.now();raf=requestAnimationFrame(tick)};
+ pb.onclick=()=>{if(playing){playing=false;pb.textContent='Play'}else play()};
+ rs.onclick=()=>{T=0;render();if(!playing)play()};
+ bar.oninput=()=>{T=+bar.value;render()};
+ // slow spots
+ const gaps=[];let pos=0;ev.forEach(([t,c],i)=>{if(i&&c!=='\b'&&t-ev[i-1][0]>700)gaps.push({g:t-ev[i-1][0],t,pos});if(c==='\b')pos=Math.max(0,pos-1);else pos++});
+ gaps.sort((a,b)=>b.g-a.g);const ul=el('ul');
+ gaps.slice(0,5).forEach(x=>{let a=x.pos;while(a>0&&rp.t[a-1]!==' ')a--;let e=rp.t.indexOf(' ',a);if(e<0)e=rp.t.length;const li=el('li'),b=el('button','','Jump');b.onclick=()=>{T=Math.max(0,x.t-1500);render()};li.append((x.g/1000).toFixed(1)+' s pause near "'+rp.t.slice(a,e)+'"  ',b);ul.append(li)});
+ const backs=ev.filter(x=>x[1]==='\b').length;
+ box.append(head,pass,info,bar,ctr,el('h3','','Where you slowed down'),ul.children.length?ul:el('div','mute','No long pauses. Smooth typing!'),el('div','mute','Backspaces used: '+backs+' · Result: '+rp.wpm+' WPM, '+rp.acc+'% accuracy'));
+ ov.append(box);ov.onclick=e=>{if(e.target===ov)close()};document.body.append(ov);render();play()}
 function finish(){R.done=true;R.end=performance.now();if(R.cfg.secs)R.end=Math.min(R.end,R.t0+R.cfg.secs*1000);
  clearInterval(clock);clearInterval(R.ft);$('entry').disabled=true;stats();hint(null);
  const n=numbers(),missed=missedWords();
@@ -1130,6 +1174,7 @@ function finish(){R.done=true;R.end=performance.now();if(R.cfg.secs)R.end=Math.m
   if(v.m>=2&&k.length===1){S.kms=S.kms||{};const c=k.toLowerCase(),a=Math.round(v.ms/v.m),o=S.kms[c];S.kms[c]=o?Math.round(o*.7+a*.3):a}}
  const entry={at:Date.now(),what:R.cfg.title.slice(0,40),wpm:n.wpm,acc:n.acc,sec:Math.round(secs()),k:bad.slice(0,5).map(x=>({c:x[0],e:x[1]})),w:missed.slice(0,8),back:R.back};
  S.history=S.history.concat(entry).slice(-200);
+ const rp={at:entry.at,what:entry.what,wpm:n.wpm,acc:n.acc,sec:entry.sec,t:R.target,ev:R.log};if(R.log.length&&R.log.length<=3000)repSave(rp);
  if(R.cfg.bn){S.bn=S.bn||{};const o=S.bn[R.cfg.title]||{wpm:0};S.bn[R.cfg.title]={wpm:Math.max(o.wpm,n.wpm),acc:n.acc,at:Date.now()}}
  let stars=0;const L=R.cfg.lesson!=null?LESSONS[R.cfg.lesson]:null;
  const full=R.cfg.secs?secs()>=R.cfg.secs-1||R.prev.length>=R.target.length:true;
@@ -1150,6 +1195,7 @@ function finish(){R.done=true;R.end=performance.now();if(R.cfg.secs)R.end=Math.m
  if(L)li(stars?'Lesson passed.':'You need '+LEVELS[L[0]][2]+'% accuracy to pass this lesson.');
  card.append(ul);
  const row=el('div','row'),ask=el('button','go','Ask AI coach'),re=el('button','','Try again');re.onclick=()=>start(R.cfg);row.append(ask,re);
+ if(R.log.length){const rb=el('button','','Watch replay');rb.onclick=()=>openReplay(rp);row.append(rb)}
  if(stars&&LESSONS[R.cfg.lesson+1]){const i=R.cfg.lesson+1,b=el('button','go','Next lesson');b.onclick=()=>launch(i);row.prepend(b)}
  if(missed.length){const b=el('button','','Practise missed words');b.onclick=()=>start({title:'Missed words',make:()=>{const o=[];for(let i=0;i<4;i++)o.push(...[...missed].sort(()=>Math.random()-.5));return o.slice(0,40).join(' ')},back:R.cfg.back});row.append(b)}
  const out=el('div');card.append(row,out);box.append(card);
@@ -1239,8 +1285,10 @@ $('startTest').onclick=()=>{const k=$('kind').value,m=+$('dur').value,own=clean(
  start({title:m+' min test · '+$('kind').selectedOptions[0].text,make,secs:m*60,exam:$('exam').checked,back:'test'})};
 
 /* settings */
-function applySettings(){const s=S.settings;$('showKb').checked=s.kb;$('size').value=s.size;$('goal').value=s.goal;$('target').value=s.target;{const hs=s.hands!==false;$('showHands').checked=hs;$('kb').hidden=!(s.kb||hs);$('kbWrap').classList.toggle('nohands',!hs);if(typeof hHint==='function')hHint(HN.cur);askFit()}$('passage').style.setProperty('--size',s.size+'px')}
+function applySettings(){const s=S.settings;$('showKb').checked=s.kb;$('size').value=s.size;$('goal').value=s.goal;$('target').value=s.target;$('blind').checked=!!s.blind;$('voice').checked=!!s.voice;document.body.classList.toggle('blind',!!s.blind);{const hs=s.hands!==false;$('showHands').checked=hs;$('kb').hidden=!(s.kb||hs);$('kbWrap').classList.toggle('nohands',!hs);if(typeof hHint==='function')hHint(HN.cur);askFit()}$('passage').style.setProperty('--size',s.size+'px')}
 $('showHands').onchange=e=>{S.settings.hands=e.target.checked;applySettings();save();$('entry').focus()};
+$('blind').onchange=e=>{S.settings.blind=e.target.checked;applySettings();save();$('entry').focus()};
+$('voice').onchange=e=>{S.settings.voice=e.target.checked;save();if(e.target.checked){spoken=-1;voiceNext()}else if('speechSynthesis' in window)speechSynthesis.cancel();$('entry').focus()};
 $('showKb').onchange=e=>{S.settings.kb=e.target.checked;applySettings();save();$('entry').focus()};
 
 $('size').onchange=e=>{S.settings.size=+e.target.value;applySettings();save();$('entry').focus()};
@@ -1275,6 +1323,7 @@ function streak(){const days=new Set(S.history.map(h=>day(h.at)));let n=0;const 
 function renderToday(){const min=S.history.filter(h=>day(h.at)===day(Date.now())).reduce((a,h)=>a+h.sec,0)/60;$('today').textContent='Today '+Math.floor(min)+' of '+S.settings.goal+' min';renderStreak();$('best').textContent=S.best}
 let allRows=false;$('allHist').onclick=()=>{allRows=!allRows;renderProgress()};
 function renderProgress(){const H=S.history,last=H.slice(-30);
+ {let rb=$('repBox');if(!rb){rb=el('div','sheet stack');rb.id='repBox';$('progress').append(rb)}const L=repLoad().reverse();rb.replaceChildren(el('h2','','Session replays'),el('div','mute','Your last runs are saved on this PC. Watch them to see where you slowed down.'));if(!L.length)rb.append(el('div','mute','Finish a run and it will appear here.'));L.forEach(r=>{const row=el('div','row'),b=el('button','','Watch');b.onclick=()=>openReplay(r);row.append(b,el('span','',r.what+' · '+r.wpm+' WPM · '+r.acc+'% · '+new Date(r.at).toLocaleDateString()));rb.append(row)})}
  $('totals').replaceChildren(...[[H.length?Math.max(...H.map(h=>h.wpm)):0,'best WPM'],[last.length?Math.round(last.reduce((a,h)=>a+h.wpm,0)/last.length):0,'average WPM'],[last.length?Math.round(last.reduce((a,h)=>a+h.acc,0)/last.length)+'%':'-','accuracy'],[Math.round(H.reduce((a,h)=>a+h.sec,0)/60),'minutes practised']].map(([a,b])=>{const d=el('div');d.append(el('b','',a),el('span','',b));return d}));
  const C=$('chart');C.replaceChildren();
  if(!last.length)C.append(el('div','mute','Finish a lesson or test to see your chart.'));
