@@ -30,7 +30,7 @@ To remove it, use **Settings > Apps > Installed apps > Typing Guru**.
 ## HD animated backgrounds (v4.0)
 - Eight animated 1440p scenes (sakura dusk, neon city, misty mountains, storm dragon, lantern night, autumn, snow village, moon bamboo), one for each group of levels. About 36 MB in total.
 - Used only when Graphics is set to **Ultra**. Without the pack, Ultra shows the built-in scenery.
-- Install with `TypingGuru-Setup.bat` (it asks) or run `TypingGuru-HD-Pack.bat` if you used the .exe installer.
+- `TypingGuru-Setup.bat` installs the app together with the HD pack (about 70 MB in total).
 - The scenes are drawn by code and rendered to video. They are original artwork.
 
 ## Learn without looking (v3.9)
