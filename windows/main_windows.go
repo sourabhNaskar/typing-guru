@@ -97,7 +97,7 @@ func install(self, program string) {
 	// entry in Windows "Installed apps"
 	for _, v := range [][3]string{
 		{"DisplayName", "REG_SZ", name},
-		{"DisplayVersion", "REG_SZ", "3.7.0"},
+		{"DisplayVersion", "REG_SZ", "3.8.0"},
 		{"DisplayIcon", "REG_SZ", ico},
 		{"InstallLocation", "REG_SZ", program},
 		{"UninstallString", "REG_SZ", `"` + exe + `" --uninstall`},

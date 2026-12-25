@@ -257,6 +257,7 @@ nav{gap:3px}nav button{padding-inline:8px;font-size:14px;gap:4px}.stk{display:fl
 .bnlv{display:grid;grid-template-columns:200px 1fr auto;gap:12px;align-items:center;text-align:left;padding:10px 14px}.bnlv span.mute{font-family:'Noto Sans Bengali','Nirmala UI','Vrinda',sans-serif;font-size:20px}
 .bnrow #bnLive{max-height:3.3em;overflow:hidden;line-height:1.5}.bnrow #bnTarget{max-height:3.3em;overflow-y:auto;line-height:1.5;scroll-behavior:auto}body.running .bnbar{padding:4px 12px}body.running .bnrow .bn{font-size:22px}
 @media (max-width:900px){#bengali .bnplay{grid-template-columns:1fr}}
+
 </style>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Cpath d='M17 52L12 8l36 20zM103 52l5-44-36 20z' fill='%23f58a3c'/%3E%3Cellipse cx='60' cy='66' rx='46' ry='40' fill='%23f58a3c'/%3E%3Cpath d='M16 72Q36 64 60 88Q84 64 104 72Q92 106 60 106Q28 106 16 72Z' fill='%23fff6ec'/%3E%3Cellipse cx='40' cy='64' rx='9' ry='12' fill='%232b2552'/%3E%3Cellipse cx='80' cy='64' rx='9' ry='12' fill='%232b2552'/%3E%3C/svg%3E">
 
@@ -327,7 +328,7 @@ nav{gap:3px}nav button{padding-inline:8px;font-size:14px;gap:4px}.stk{display:fl
 </section>
 
 <section id="run" class="stack" hidden>
-<div class="row head" style="justify-content:space-between"><h2 id="runTitle"></h2><div class="row"><span class="mute"><kbd>Esc</kbd> restart · <kbd>Enter</kbd> next after finishing</span><button id="again">Restart</button><button id="quit">Close</button></div></div>
+<div class="row head" style="justify-content:space-between"><h2 id="runTitle"></h2><div class="row"><span class="mute kbhint"><kbd>Esc</kbd> restart · <kbd>Enter</kbd> next after finishing</span><button id="again">Restart</button><button id="quit">Close</button></div></div>
 <div class="sheet gauges">
 <svg viewBox="0 0 200 128" role="img" aria-label="Speed meter">
 <path d="M20 105 A80 80 0 0 1 180 105" fill="none" style="stroke:var(--soft)" stroke-width="16" stroke-linecap="round"/>
@@ -587,7 +588,9 @@ office:["Sir, with reference to the letter cited above, I am directed to state t
 legal:["The Constitution of India guarantees equality before the law and the equal protection of the laws within the territory of India.","A contract is an agreement enforceable by law. It requires an offer, an acceptance, lawful consideration and free consent.","The burden of proof lies on the party who asserts a fact. The court weighs the evidence before it reaches a finding.","The appellant submitted that the order was passed without giving a reasonable opportunity of being heard, which offends natural justice.","A writ of mandamus may be issued to a public authority that fails to perform a duty imposed upon it by law."],
 numbers:["Invoice 4821 dated 12/03/2026 shows Rs. 15,750 (incl. 18% tax) payable by 30/04/2026.","Call room #207 at 9:45; the file no. is FD/1134-B and the amount is 6,02,500.","Total = 250 + 375 - 40 = 585; discount @ 5% & balance due: 555.75"]};
 const TOPICS=['Describe your usual working day.','Write a letter asking for three days of leave.','Should public offices go fully paperless?','Describe a place in your city that you like.','Explain a rule or law you know in simple words.','What skill do you want to learn next, and why?'];
-const LEVELS=[['Beginner','Learn where every key lives',90],['Intermediate','Words, capitals, punctuation',91],['Advanced','Real paragraphs and numbers',93],['Master','Exam pressure and endurance',95]];
+const LEVELS=[['Beginner','Learn where every key lives',90],['Intermediate','Words, capitals, punctuation',91],['Advanced','Real paragraphs and numbers',93],['Master','Exam pressure and endurance',95],
+['Letter Lab','Five drills for every letter, home row first',90],['Pair Power','70 letter pairs that fingers meet all day',90],['Word Families','Endings and beginnings you can type as blocks',91],['Capitals and Punctuation','One mark at a time, then in real sentences',91],['Numbers and Symbols','Digits, dates, money and every symbol key',92],['Sentence Flow','Sixteen story themes, short to long',92],['Speed Builder','Hit your WPM target for 1 to 5 minutes',93],['Accuracy Dojo','No backspace. Clean typing wins.',95],['Office and Law Pro','Exam style office and legal text',94],['Mock Exams','Five and ten minute full exams',95]];
+const RANKS=['Rookie','Apprentice','Ninja','Samurai','Sensei','Shogun','Ronin','Daimyo','Oni slayer','Dragon','Kitsune','Grand master','Sage','Immortal'];
 /* level, name, content, star goal WPM, tip, minutes, exam */
 const LESSONS=[
 [0,'Home keys F J','fj',10,'Feel the small bumps on F and J. Rest your index fingers there.'],
@@ -614,7 +617,128 @@ const LESSONS=[
 [3,'Law exam','legal',40,'Keep your eyes on the text.',5,true],
 [3,'Endurance ten','SENT',40,'A calm, even pace wins.',10],
 [3,'Final boss','numbers',40,'Everything you learnt, in one go.',3,true]];
+
+/* Extended course: 650+ lessons built from word lists, so every attempt has fresh text */
+const POOL=`about above accept access account across action active actual address adult advice affect after again against agency agree ahead allow almost alone along already always amount ancient animal annual another answer anyone appear apple apply area argue around arrive article artist aside asked assist assume attack attempt attend august author autumn avenue average avoid awake award aware baby back bad bag bake balance ball band bank bar base basic basket battle beach bear beat beauty because become bed before begin behind believe bell belong below belt bench bend benefit best better between beyond bicycle big bike bill bird birth bit bite black blank blanket blind block blood blow blue board boat body bone book border born borrow boss both bottle bottom bound bowl box boy brain branch brave bread break breath breeze brick bridge brief bright bring broad broken brother brown brush bucket build burn bus business busy butter button buy cabin cable cake calendar call calm camera camp can candle capital captain car card care career carry case cash castle cat catch cause ceiling center century certain chain chair chalk challenge chance change channel chapter charge chart chase cheap check cheese chest chicken chief child choice choose church circle citizen city claim class clean clear clever click climate climb clock close cloth cloud club coach coal coast coat coffee coin cold collect college color column combine comfort command common company compare complete concern confirm connect consider contain content contest control cook cool copy corn corner correct cost cotton couch could count country couple courage course court cover crack craft crash crazy cream create credit crew crime crop cross crowd cry cup curious current curtain curve custom cut cycle daily damage dance danger dark data date daughter dawn day dead deal dear death debate decade decide deep defend degree delay deliver demand depend desert design desk detail develop device dial diary dictionary diet differ dinner direct dirty discover dish distance divide doctor document dog dollar door double doubt down dozen draft drag drama draw dream dress drink drive drop drum dry duck during dust duty each eager early earn earth east easy eat edge editor effect effort egg eight either elder electric elephant else employ empty enable end enemy energy engine enjoy enough enter entire entry equal error escape essay even evening event ever every exact exam example excellent except exchange excuse exercise exist exit expect expert explain express extra eye fabric face fact factory fail fair faith fall false family famous fan far farm fashion fast fat father fault favor fear feast feather feed feel fellow female fence festival few fiction field fifty fight figure file fill film final find fine finger finish fire firm first fish fit five fix flag flame flat flavor flight float floor flour flow flower fly focus fog fold folk follow food fool foot force forest forget fork form formal fortune forward found fountain four fox frame free freeze fresh friend frog front frost fruit fuel full fun function funny future gain game garage garden gas gate gather gave general gentle gift girl give glad glass global glove goal goat gold good govern grab grade grain grand grant grape grass grateful great green greet grew grey grid ground group grow guard guess guest guide gun habit hair half hall hammer hand happen happy harbor hard harm harvest hat hate head health hear heart heat heavy height hello help hen herb hero hidden high hill history hobby hold hole holiday home honest honey hook hope horizon horse hospital host hot hotel hour house however human humble hundred hunger hunt hurry hurt husband ice idea ideal ignore image imagine impact import improve inch include income increase indeed index industry inform injury ink inner insect inside instead insure interest invent invite iron island issue item jacket jam jar jazz jet jewel job join joke journal journey joy judge juice jump jungle junior just justice keen keep kettle key kick kid kill kind king kiss kitchen kite knee knife knock know label labor lack ladder lady lake lamp land language large last late laugh launch law lawn lazy lead leaf learn least leather leave lecture left leg legal lemon lend length lesson letter level liberty library lie life lift light like limit line link lion liquid list listen little live load loan local lock logic lonely long look loose lord lose loss lot loud love low loyal luck lunch machine mad magazine magic mail main major make male mall man manage manner many map march margin mark market marry mask master match material matter maximum maybe meal mean measure meat media medicine meet member memory mention menu mercy merely merit message metal method middle might mild mile milk mill mind mine minor minute mirror miss mistake mix model modern moment money monkey month moon moral more morning most mother motion motor mountain mouse mouth move movie much muscle museum music must mystery nail name narrow nation native nature navy near neat neck need needle neighbor neither nerve nest net never new news next nice night nine noble nobody noise none noon normal north nose note nothing notice novel now number nurse nut oak object observe obtain occur ocean odd offer office often oil old olive once one onion only open opera opinion option orange order ordinary organ origin other outer outside oven over owner oxygen pace pack page pain paint pair palace pale panel paper parade parent park part party pass past patch path patient pattern pause pay peace peach pearl pen pencil people pepper perfect perform period person pet phone photo phrase piano pick picture piece pig pile pilot pin pine pink pipe pitch pizza place plain plan plane planet plant plastic plate play please plenty plot plug plus pocket poem poet point poison polite politics pond pool poor popular port position possible post pot potato pound pour power practice praise prayer prefer prepare present press pretty prevent price pride prince print prison private prize probably problem process produce profit program project promise proof proper protect proud prove provide public pull pump punish pupil pure purple purpose push put puzzle quality quarter queen question quick quiet quit quite quiz quote race radio rail rain raise range rapid rare rate rather raw reach read ready real reason receive recent record red reduce refer reflect refuse region regular relax release remain remember remind remove repair repeat reply report request require rescue research respect rest result return review reward rhythm rice rich ride right ring rise risk river road roast rock role roll roof room root rope rose rough round route row royal rubber rule run rural rush sad safe sail salad salary sale salt same sand satisfy save say scale scene school science score screen sea search season seat second secret section secure see seed seek seem seize select self sell send senior sense sentence serious serve set seven several shade shadow shake shall shape share sharp she sheep sheet shelf shell shift shine ship shirt shock shoe shoot shop shore short should shoulder shout show shower shut sick side sight sign signal silent silk silver similar simple since sing single sister sit six size skill skin skirt sky sleep slice slide slight slip slow small smart smell smile smoke smooth snake snow soap social sock soft soil soldier solid solve some son song soon sorry sort soul sound soup source south space spare speak special speed spell spend spice spirit split spoon sport spot spread spring square stable staff stage stair stamp stand star start state station stay steady steal steam steel step stick still stock stone stop store storm story straight strange stream street stress stretch strict strike string strong student study stuff style subject succeed such sudden sugar suggest suit summer sun supply support sure surface surprise survey swim switch symbol system table tail take talent talk tall tank tape target task taste tax tea teach team tear tell ten tennis tent term test text thank theater theory thick thin thing think third thirty though thought thousand thread three throat through throw thumb thunder ticket tide tidy tie tight time tiny tip tired title toast today toe together tomato tomorrow tone tongue tonight tool tooth top topic total touch tough tour toward towel tower town toy trace track trade train travel treat tree trial tribe trick trip trouble truck true trust truth try tube tune turn twelve twenty twice twin type uncle under unique unit unity until upper upset urban urge use usual valley value van vary vast vegetable vehicle very vessel victory view village violet visit voice volume vote wage wait wake walk wall want war warm warn wash waste watch water wave way weak wealth weapon wear weather week weight welcome well west whale wheat wheel when where whether which while white whole why wide wife wild will win wind window wine wing winter wire wise wish witness woman wonder wood wool word work world worry worth wrap write wrong yard year yellow yes yesterday yet young youth zebra zero zone zoo zip amazing organize realize recognize bronze buzz fizz hazard frozen maze bigger brighter cleaner darker deeper easier faster greater higher kinder larger louder newer older quicker slower smaller stronger taller younger walking talking running jumping reading writing singing dancing cooking washing building thinking learning working playing looking helping asking making taking giving coming going walked talked jumped looked helped played worked wanted needed started opened closed called moved lived loved used changed relation education solution direction election creation collection information condition decision quickly slowly safely gently kindly happily easily clearly nearly really mostly finally simply exactly lovely movement payment agreement statement treatment government management argument equipment settlement judgment amendment kindness darkness sadness happiness fitness illness weakness goodness greatness careful helpful useful peaceful powerful beautiful wonderful thankful skillful careless helpless useless endless homeless fearless harmless comfortable reasonable valuable readable capable visible flexible reliable dangerous nervous generous various jealous precious national personal natural central creative positive relative effective expensive attractive collective unhappy unfair unable unknown unlike unlock undo uneven unsafe untie rebuild redo reread rewrite repay replay retell rewind restart predict preview prepay pretest prehistory disagree dislike disappear distrust disconnect disorder disable misuse misplace mislead misspell mistrust misread mishear overcome overheat overlook overtake overflow overwork oversee overdue outdoor outcome outline output outlook outlast outgrow indoor input insight inspect install instant subway submit subtract subtitle subtotal forever forgive foreword forecast forehead aunt cousin teacher farmer driver baker tailor writer painter singer clerk officer manager director secretary assistant Monday Tuesday Wednesday Thursday Friday Saturday Sunday January February March April May June July August September October November December`.split(' ');
+const cap1=w=>w[0].toUpperCase()+w.slice(1);
+const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const ri=n=>Math.floor(Math.random()*n);
+const HOMEK='asdfjkl';
+const pseudo=(core,n)=>{const o=[];for(let i=0;i<n;i++){let w='';const l=3+ri(3);for(let j=0;j<l;j++)w+=Math.random()<.45?core[ri(core.length)]:HOMEK[ri(7)];o.push(w)}return o};
+const mk=(l,core,n)=>{l=l.length>=4?l:[...l,...pseudo(core,6)];const o=[];while(o.length<n)o.push(...shuf(l));return o.slice(0,n)};
+const withL=(c,f)=>POOL.filter(w=>w.toLowerCase().includes(c)&&(!f||f(w)));
+const LETTERS='abcdefghijklmnopqrstuvwxyz';
+const BIG='th he in er an re on at en nd ti es or te ed is it al ar st to nt ng se ha as ou io le ve co me de hi ri ro ic ne ea ra ce li ch ll be ma si om ur ca el ta la ns di fo ho pe ec pr no ct us ac ot il tr ly nc et'.split(' ');
+const FAM=[['-ing','e','ing'],['-ed','e','ed'],['-er','e','er'],['-est','e','est'],['-ly','e','ly'],['-tion','e','tion'],['-ment','e','ment'],['-ness','e','ness'],['-ful','e','ful'],['-less','e','less'],['-able','e','able'],['-ous','e','ous'],['-al','e','al'],['-ive','e','ive'],['-ty','e','ty'],
+ ['un-','s','un'],['re-','s','re'],['pre-','s','pre'],['dis-','s','dis'],['mis-','s','mis'],['over-','s','over'],['out-','s','out'],['in-','s','in'],['sub-','s','sub'],['for-','s','for'],['con-','s','con'],['pro-','s','pro'],['com-','s','com'],['ex-','s','ex'],['de-','s','de']];
+const PUN=[',','.','?','!',';',':',"'",'"','(',')','-'],PUNN=['Comma','Full stop','Question mark','Exclamation mark','Semicolon','Colon','Apostrophe','Quote marks','Open bracket','Close bracket','Hyphen'];
+const SYM='@#$%&*_=+/\\|[]{}<>~^`'.split(''),SYMN=['At sign','Hash','Dollar','Percent','Ampersand','Star','Underscore','Equals','Plus','Slash','Backslash','Pipe','Open square','Close square','Open curly','Close curly','Less than','Greater than','Tilde','Caret','Backtick'];
+const THEMES=[
+['Farm','farmer,shepherd,gardener,miller,potter,milkman|carries,sells,pulls,mends,counts,fills|the basket,a ladder,fresh bread,the wooden cart,a heavy sack,the old plough|to the market,near the river,behind the barn,across the field,beside the well|tired,cheerful,careful,quiet,busy'],
+['Market','shopkeeper,customer,vendor,tailor,porter,baker|weighs,packs,shows,sells,wraps,bargains for|the ripe mangoes,a silk scarf,two kilos of rice,the brass lamp,fresh vegetables,a paper bag|at the corner stall,near the crowded gate,under the bright awning,beside the tea shop|friendly,patient,loud,honest,clever'],
+['School','teacher,student,principal,monitor,librarian,headmaster|reads,writes,explains,checks,collects,corrects|the homework,a long essay,the science chart,every notebook,a new lesson,the answer sheet|in the classroom,before the bell,on the board,near the library,after the lunch break|strict,eager,kind,sleepy,bright'],
+['Office','clerk,manager,officer,typist,accountant,secretary|prepares,signs,files,sends,reviews,approves|the monthly report,a formal letter,the salary list,an urgent notice,the old register,the final draft|at the front desk,before noon,in the main hall,on the third floor,by the end of the day|careful,busy,punctual,polite,calm'],
+['Court','lawyer,judge,witness,clerk,petitioner,advocate|states,hears,records,presents,reads,argues|the main facts,a written order,the final judgment,an important case,the sworn statement,a long petition|in the open court,before the bench,during the hearing,after the break,with great care|learned,senior,honest,calm,sharp'],
+['Hospital','doctor,nurse,patient,pharmacist,visitor,surgeon|checks,records,gives,prepares,explains,carries|the blood report,a small tablet,the clean bandage,a warm blanket,the daily chart,fresh water|in the ward,at the reception,near the lift,during the morning round,beside the bed|gentle,tired,calm,careful,quick'],
+['Railway','guard,passenger,porter,driver,ticket checker,traveller|checks,carries,waves,reads,buys,holds|the green flag,a heavy trunk,the night ticket,a printed timetable,the brass bell,a cup of tea|on the long platform,beside the track,at the small station,before the whistle,near the booking office|early,hurried,patient,sleepy,calm'],
+['River','boatman,fisherman,child,traveller,old woman,swimmer|rows,catches,watches,crosses,washes,follows|the wooden boat,a silver fish,the wide net,a small bundle,the muddy bank,a bright lantern|across the water,near the bridge,at sunrise,under the tall trees,along the shore|strong,quiet,young,patient,brave'],
+['Festival','dancer,drummer,cook,child,priest,neighbour|lights,plays,decorates,serves,sings,paints|the oil lamps,a bright drum,the sweet dishes,every doorway,a colourful pandal,the new clothes|in the courtyard,all through the night,beside the temple,on the main road,with great joy|happy,proud,excited,generous,loud'],
+['Kitchen','cook,mother,uncle,helper,guest,sister|stirs,chops,boils,tastes,serves,washes|the hot soup,a bowl of rice,fresh onions,the clay pot,two warm rotis,a spoonful of salt|on the stove,near the window,before dinner,at the long table,with great care|hungry,busy,kind,quick,patient'],
+['Cricket','batsman,bowler,captain,umpire,fielder,coach|hits,throws,catches,signals,studies,celebrates|the red ball,a straight drive,the winning run,every wicket,a new plan,the long boundary|on the green ground,before lunch,in the final over,near the pavilion,under the hot sun|fast,calm,brave,tired,skilful'],
+['Weather','traveller,farmer,child,sailor,shopkeeper,teacher|watches,fears,enjoys,predicts,avoids,notices|the dark clouds,a cool breeze,the heavy rain,a bright rainbow,the thick fog,a sudden storm|over the hills,in the evening,during the monsoon,before the harvest,across the sky|worried,glad,wet,cold,hopeful'],
+['Library','reader,librarian,student,writer,visitor,child|borrows,returns,stamps,finds,sorts,opens|the old atlas,a thick novel,the daily paper,every shelf,a rare book,the reading list|at the quiet desk,near the window,before closing time,in the second row,with soft footsteps|silent,curious,helpful,careful,eager'],
+['Bank','cashier,customer,manager,guard,clerk,agent|counts,deposits,checks,signs,explains,updates|the cash book,a new account,the fixed deposit,every form,a crisp note,the loan papers|at the counter,before the lunch hour,in the long queue,near the safe,on the first day|polite,patient,careful,busy,serious'],
+['Village','elder,child,potter,teacher,carpenter,neighbour|tells,builds,visits,teaches,shares,repairs|the old story,a mud wall,the bamboo gate,a bowl of milk,the village well,a wooden bench|under the banyan tree,beside the pond,in the evening,along the dusty lane,after the harvest|wise,gentle,cheerful,hardworking,proud'],
+['Travel','tourist,guide,driver,pilot,child,friend|packs,books,carries,explores,photographs,remembers|the small suitcase,a printed map,the window seat,an old temple,the sunrise view,a local dish|at the airport,along the coast,before the early flight,near the hotel,across the mountains|excited,curious,tired,careful,happy']
+].map(([n,s])=>{const [P,V,O,L,A]=s.split('|').map(x=>x.split(','));return{n,P,V,O,L,A}});
+const pk=a=>a[ri(a.length)];
+function sent(t){const T=THEMES[t],p=pk(T.P),a=pk(T.A),v=pk(T.V),o=pk(T.O),l=pk(T.L),r=ri(4);
+ if(r===0)return 'The '+a+' '+p+' '+v+' '+o+' '+l+'.';
+ if(r===1)return 'Every day, the '+p+' '+v+' '+o+' '+l+'.';
+ if(r===2)return pk(['Soon','Later','Today','Then','At noon','By evening'])+', the '+a+' '+p+' '+v+' '+o+'.';
+ return 'The '+p+' '+v+' '+o+' '+l+', and the '+pk(T.P)+' '+pk(T.V)+' '+pk(T.O)+'.'}
+const flow=(t,n)=>Array.from({length:n},()=>sent(t)).join(' ');
+const mixText=n=>Array.from({length:n},()=>sent(ri(THEMES.length))).join(' ');
+const rdig=(d,len)=>{let s='';for(let i=0;i<len;i++)s+=(d!=null&&Math.random()<.4)?d:ri(10);return s};
+const pad2=n=>String(n).padStart(2,'0');
+const commas=s=>s.replace(/\B(?=(\d{3})+(?!\d))/g,',');
+function numFmt(kind,d){const r=n=>rdig(d,n);
+ switch(kind){
+  case 'date':return pad2(1+ri(28))+'/'+pad2(1+ri(12))+'/'+(2000+ri(30));
+  case 'time':return pad2(ri(24))+':'+pad2(ri(60));
+  case 'money':return 'Rs. '+commas(String(+r(3+ri(4))||100))+'.'+pad2(ri(100));
+  case 'percent':return (ri(100)+Math.floor(Math.random()*10)/10)+'%';
+  case 'phone':return '9'+r(9);
+  case 'math':{const a=+r(2+ri(2))||7,b=+r(2)||9,o=pk(['+','-','*']);return a+' '+o+' '+b+' = '+(o==='+'?a+b:o==='-'?a-b:a*b)}
+  case 'id':return pk(['INV','REF','FILE','ROLL'])+'-'+r(5);
+  default:return numFmt(pk(['date','time','money','percent','phone','math','id']),d)}}
+const NF=['date','time','money','percent','phone','math','id','mixed'],NFN=['Dates','Times','Money','Percentages','Phone numbers','Sums','Codes and IDs','Mixed numbers'];
+function symLine(i){const s=SYM[i],pair={'[':']','{':'}','<':'>'}[s],w=()=>pk(POOL).toLowerCase();
+ const f=[()=>w()+s+w(),()=>s+w(),()=>w()+' '+s+' '+w(),()=>ri(99)+s+ri(99),()=>w()+s];
+ if(pair)return Array.from({length:18},()=>s+w()+pair).join(' ');
+ if(s==='@')return Array.from({length:14},()=>w()+'@'+w()+'.com').join(' ');
+ if(s==='#')return Array.from({length:16},()=>'#'+w()+ri(100)).join(' ');
+ if(s==='$')return Array.from({length:16},()=>'$'+(1+ri(900))+'.'+pad2(ri(100))).join(' ');
+ if(s==='%')return Array.from({length:16},()=>(1+ri(99))+'%').join(' ');
+ return Array.from({length:20},()=>pk(f)()).join(' ')}
+function punLine(i,lvl){const s=PUN[i],w=()=>pk(POOL).toLowerCase();
+ if(lvl===1){if(s==='('||s===')')return Array.from({length:16},()=>'('+w()+')').join(' ');if(s==='"')return Array.from({length:16},()=>'"'+w()+'"').join(' ');if(s==="'")return Array.from({length:16},()=>w()+"'s").join(' ');if(s==='-')return Array.from({length:16},()=>w()+'-'+w()).join(' ');return Array.from({length:22},()=>w()+s).join(' ')}
+ const t=flow(ri(THEMES.length),3).split(' ');
+ return t.map((x,j)=>{x=x.replace(/[.,]$/,'');if(j%3!==2)return x;if(s==='('||s===')')return '('+x+')';if(s==='"')return '"'+x+'"';if(s==="'")return x+"'s";if(s==='-')return x+'-'+w();return x+s}).join(' ')+'.'}
+function xtext(k){const p=k.split(':'),c=p[0],a=p[1],b=p[2];
+ switch(c){
+  case 'L1':return mk(withL(a,w=>w.length<=5),a,30).join(' ');
+  case 'L2':return mk(withL(a),a,26).join(' ');
+  case 'L3':{let l=withL(a,w=>w.length>=6);if(l.length<4)l=withL(a,w=>w.length>=5);return mk(l,a,18).join(' ')}
+  case 'L4':return mk(withL(a,w=>w.length>=3),a,16).map((w,i)=>(i%4===0?cap1(w):w)+(i%4===3?'.':i%4===1?',':'')).join(' ');
+  case 'L5':{const l=mk(withL(a),a,12);let n=0;return Array.from({length:32},(_,i)=>i%3===0?l[n++%l.length]:pk(POOL).toLowerCase()).join(' ')}
+  case 'B1':return mk(withL(a,w=>w.length<=8),a,26).join(' ');
+  case 'B2':{const l=mk(withL(a),a,14);return Array.from({length:30},(_,i)=>i%2===0?l[i/2%l.length]:pk(POOL).toLowerCase()).join(' ')}
+  case 'F1':{const f=FAM[+a],l=POOL.filter(w=>f[1]==='e'?w.toLowerCase().endsWith(f[2])&&w.length>f[2].length+1:w.toLowerCase().startsWith(f[2])&&w.length>f[2].length+1);return mk(l,f[2],22).join(' ')}
+  case 'F2':{const f=FAM[+a],l=POOL.filter(w=>f[1]==='e'?w.toLowerCase().endsWith(f[2]):w.toLowerCase().startsWith(f[2]));const m=mk(l,f[2],12);return Array.from({length:28},(_,i)=>i%2===0?m[i/2%m.length]:pk(POOL).toLowerCase()).join(' ')}
+  case 'DN':return Array.from({length:24},()=>{const d=+a,len=2+ri(3);let s=rdig(d,len);if(!s.includes(a))s=s.slice(0,-1)+a;return s}).join(' ');
+  case 'DM':return Array.from({length:12},()=>numFmt('mixed',+a)).join('   ');
+  case 'DF':return Array.from({length:+b===2?12:7},()=>numFmt(NF[+a])).join('   ');
+  case 'DS':return Array.from({length:8},()=>numFmt('mixed')).join('   ');
+  case 'Y':return symLine(+a);
+  case 'P':return punLine(+a,+b);
+  case 'T':return flow(+a,+b);
+  case 'MIX':return mixText(4);
+  case 'W2':return mk(POOL.map(w=>w.toLowerCase()),'e',40).join(' ');
+  case 'C2':return mk(POOL,'e',22).map(w=>cap1(w)).join(' ')+'.';
+ }return null}
+const XCODE=/^(L[1-5]|B[12]|F[12]|D[NMFS]|Y|P|T|MIX|W2|C2)(:|$)/;
+
+(function(){const add=(lv,name,k,goal,tip,min,exam)=>LESSONS.push([lv,name,k,goal,tip,min,exam]);
+ const ORDER='fjdkslaghrueiwoqptyvmcxznb'.split('');
+ ORDER.forEach((c,i)=>{const U=c.toUpperCase(),g=10+Math.round(i/25*6),t=' Eyes on the text, not on the keyboard.';
+  add(4,U+': short words','L1:'+c,g,'Find the '+U+' key by feel. Keep the other fingers home.'+t);
+  add(4,U+': all words','L2:'+c,g+1,'Use the right finger for '+U+' and return home.'+t);
+  add(4,U+': long words','L3:'+c,g+2,'Longer words: read ahead and keep a steady beat.'+t);
+  add(4,U+': in a sentence','L4:'+c,g+3,'Capitals and commas with the '+U+' key.'+t);
+  add(4,U+': word flow','L5:'+c,g+4,'Mix '+U+' words with everyday words. Stay relaxed.'+t)});
+ BIG.forEach((b,i)=>{const g=12+Math.round(i/69*9);
+  add(5,'"'+b+'" words','B1:'+b,g,'Type "'+b+'" as one quick movement, two fingers in a row.');
+  add(5,'"'+b+'" in flow','B2:'+b,g+2,'Pair "'+b+'" words with plain words and keep the rhythm.')});
+ FAM.forEach((f,i)=>{const g=15+Math.round(i/29*9);
+  add(6,f[0]+' words','F1:'+i,g,'Learn the '+(f[1]==='e'?'ending':'start')+' as a block: '+f[0]+'.');
+  add(6,f[0]+' in flow','F2:'+i,g+2,'Alternate with plain words and do not slow down.')});
+ PUN.forEach((s,i)=>{const g=14+Math.round(i/10*7),n=PUNN[i];
+  add(7,n+' ('+s+')','P:'+i+':1',g,'Slow down a little for the '+n.toLowerCase()+'.');
+  add(7,n+' in sentences','P:'+i+':2',g+2,'Make the '+n.toLowerCase()+' part of your rhythm.')});
+ for(let d=0;d<10;d++){add(8,'Digit '+d+': numbers','DN:'+d,12+d,'Reach up for '+d+' and return to the home row.');add(8,'Digit '+d+': mixed','DM:'+d,14+d,'Dates, money and codes with lots of '+d+'.')}
+ NF.forEach((f,i)=>{add(8,NFN[i]+' 1',"DF:"+i+":1",16+i,'Numbers must be exact. Check every digit.');add(8,NFN[i]+' 2',"DF:"+i+":2",18+i,'A longer run. Stay calm and accurate.')});
+ SYM.forEach((s,i)=>add(8,SYMN[i]+' ('+s+')','Y:'+i,12+Math.round(i/20*8),'Find '+s+' once, then repeat it slowly.'));
+ for(let i=0;i<14;i++)add(8,'Number sprint '+(i+1),'DS:'+i,18+i,'One minute of mixed numbers.',1);
+ THEMES.forEach((t,ti)=>{[2,3,4,5,6].forEach((n,j)=>add(9,t.n+' '+(j+1),'T:'+ti+':'+n,16+Math.round(ti/15*10)+j*2,j<4?'Read one word ahead of your fingers.':'A longer story. Keep a steady pace.',j===4?2:0))});
+ [15,20,25,30,35,40,45,50,55,60,65,70].forEach(w=>[1,2,3,5].forEach(m=>add(10,w+' WPM, '+m+' min','MIX',w,'Hit '+w+' WPM for '+m+' minute'+(m>1?'s':'')+'. Stay accurate.',m)));
+ for(let i=0;i<36;i++){const kk=['MIX','W2','DS:1','C2'][i%4],nm=['Sentences','Plain words','Numbers','Capital words'][i%4];add(11,nm+' '+(Math.floor(i/4)+1),kk,25+Math.round(i/35*15),'No backspace here. Accuracy first.',1+(i%3===2?1:0),true)}
+ for(let i=0;i<40;i++){const kk=['office','legal','numbers'][i%3],nm=['Office letter','Law passage','Numbers and forms'][i%3];add(12,nm+' '+(Math.floor(i/3)+1),kk,30+Math.round(i/39*15),'Real exam style text.',2+(i%3),i%3===2)}
+ for(let i=0;i<24;i++){const kk=['MIX','office','legal','numbers'][i%4];add(13,'Mock exam '+(i+1),kk,35+Math.round(i/23*20),'Treat it like the real test. No backspace.',i<12?5:10,true)}
+})();
+
 function lessonText(k){
+ if(XCODE.test(k)){const x=xtext(k);if(x)return x}
  const out=[];
  if(k==='CAPS')for(let i=0;i<24;i++){const w=rnd(WORDS);out.push(w[0].toUpperCase()+w.slice(1))}
  else if(k==='PUNC')for(let i=0;i<20;i++)out.push(rnd(WORDS)+rnd([',','.','?','!',';',':',"'s",'"',')','-']));
@@ -625,7 +749,7 @@ function lessonText(k){
  return out.join(' ')}
 function weakList(){return Object.entries(S.keys).filter(([k,v])=>k!==' '&&v.n>=8&&v.e>0).sort((a,b)=>b[1].e/b[1].n-a[1].e/a[1].n).slice(0,6)}
 function weakText(){const w=weakList().map(x=>x[0].toLowerCase());if(!w.length)return lessonText('WORDS');
- const pool=WORDS.filter(x=>w.some(c=>x.includes(c)));const out=[];
+ const pool=POOL.filter(x=>w.some(c=>x.includes(c)));const out=[];
  for(let i=0;i<40;i++){if(pool.length&&i%2)out.push(rnd(pool));else{const c=rnd(w);out.push(c+rnd('asdfjkl')+c)}}return out.join(' ')}
 
 /* tabs */
@@ -693,13 +817,17 @@ function renderMemory(){const box=$('memory'),H=S.history,v=S.resume&&!S.resume.
  const row=el('div','row');
  if(v){box.append(el('div','','Unfinished: '+v.title+' ('+Math.round(v.prev.length/v.target.length*100)+'% done)'));const b=el('button','go','Resume where I stopped');b.onclick=resume;row.append(b)}
  const h=el('button','','See my history');h.onclick=()=>show('progress');row.append(h);box.append(row)}
+const openLv=new Set();
 function renderLessons(){renderMemory();const done=LESSONS.filter((_,i)=>passed(i)).length,stars=Object.values(S.lessons).reduce((a,l)=>a+(l.stars||1),0);
  const nx=LESSONS.findIndex((_,i)=>!passed(i)),at=nx<0?LESSONS.length-1:nx;
- $('rank').textContent='Your rank: '+['Rookie','Apprentice','Ninja','Samurai','Legend'][done===LESSONS.length?4:LESSONS[at][0]];
+ $('rank').textContent='Your rank: '+(done===LESSONS.length?'Legend':RANKS[LESSONS[at][0]]);
  $('courseBar').style.width=done/LESSONS.length*100+'%';$('courseText').textContent=done+' of '+LESSONS.length+' lessons passed · '+stars+' stars';
  $('next').textContent=(done?'Continue: ':'Start: ')+LESSONS[at][1];$('next').onclick=()=>launch(at);$('openAll').checked=!!S.settings.openAll;
- $('lessonList').replaceChildren(...LEVELS.map(([title,sub],lv)=>{const box=el('div','level'),grid=el('div','lessons');box.append(el('h2','','Level '+(lv+1)+': '+title),el('div','mute',sub),grid);
-  LESSONS.forEach((l,i)=>{if(l[0]!==lv)return;const d=S.lessons[i],b=el('button',d?'done':'');b.disabled=!open(i);
+ $('lessonList').replaceChildren(...LEVELS.map(([title,sub],lv)=>{const box=el('div','level'),grid=el('div','lessons'),inLv=LESSONS.reduce((a,l,i)=>l[0]===lv?a.concat(i):a,[]),dn=inLv.filter(passed).length,shown=lv<4||lv===LESSONS[at][0]||openLv.has(lv);
+  if(lv<4)box.append(el('h2','','Level '+(lv+1)+': '+title),el('div','mute',sub));
+  else{const h=el('button','lvl'+(shown?' on':''),(shown?'▾ ':'▸ ')+'Level '+(lv+1)+': '+title+'  ·  '+dn+' of '+inLv.length+' passed');h.setAttribute('aria-expanded',shown);h.onclick=()=>{if(lv===LESSONS[at][0])return;openLv.has(lv)?openLv.delete(lv):openLv.add(lv);renderLessons()};box.append(h,el('div','mute',sub))}
+  box.append(grid);grid.hidden=!shown;
+  if(shown)LESSONS.forEach((l,i)=>{if(l[0]!==lv)return;const d=S.lessons[i],b=el('button',d?'done':'');b.disabled=!open(i);
    b.append(el('span','',(i+1)+'. '+l[1]),el('small','',d?'★'.repeat(d.stars||1)+' '+d.wpm+' WPM':open(i)?'ready':'pass lesson '+i+' first'));b.onclick=()=>launch(i);grid.append(b)});return box}))}
 $('openAll').onchange=e=>{S.settings.openAll=e.target.checked;save();renderLessons()};
 
@@ -1249,7 +1377,7 @@ const MEDALS=[
  ['Quick fingers','Reach 25 WPM',()=>bestWpm()>=25],['Fast typist','Reach 40 WPM',()=>bestWpm()>=40],['Speed demon','Reach 60 WPM',()=>bestWpm()>=60],['Lightning','Reach 80 WPM',()=>bestWpm()>=80],
  ['Perfect run','100% accuracy in a session of 30 seconds or more',()=>S.history.some(h=>h.acc>=100&&h.sec>=30)],
  ['On a roll','3 days in a row',()=>streak()>=3],['Week warrior','7 days in a row',()=>streak()>=7],
- ['Student','Pass 10 lessons',()=>lessonsDone()>=10],['Graduate','Pass all lessons',()=>lessonsDone()>=LESSONS.length],['Star collector','Get 3 stars on 10 lessons',()=>threeStar()>=10],
+ ['Student','Pass 10 lessons',()=>lessonsDone()>=10],['Graduate','Pass the 24 core lessons',()=>LESSONS.slice(0,24).every((_,i)=>S.lessons[i])],['Star collector','Get 3 stars on 10 lessons',()=>threeStar()>=10],
  ['One hour','Practise for 1 hour in total',()=>totalSec()>=3600],['Boss slayer','Defeat the boss',()=>((S.q&&S.q.tb)||0)>=1],['Rain master','Catch 30 words in Word rain',()=>(S.best||0)>=30]];
 function medalSvg(on,i){const v=document.createElementNS(ns,'svg');v.setAttribute('viewBox','0 0 40 40');v.setAttribute('aria-hidden','true');
  v.innerHTML='<defs><linearGradient id="md'+i+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="'+(on?'#ffe680':'#d8d3ee')+'"/><stop offset="1" stop-color="'+(on?'#ffb21c':'#a9a3cc')+'"/></linearGradient></defs><path d="M12 2h6l2 10h-6zM28 2h-6l-2 10h6z" fill="'+(on?'#ff5fa2':'#b9b3d6')+'"/><circle cx="20" cy="25" r="12" fill="url(#md'+i+')" stroke="#2b2552" stroke-width="2"/>'+(on?'<path d="M20 17l2.4 5 5.4.7-4 3.7 1 5.4-4.8-2.7-4.8 2.7 1-5.4-4-3.7 5.4-.7z" fill="#fff" stroke="#2b2552" stroke-width="1" stroke-linejoin="round"/>':'<rect x="16" y="23" width="8" height="7" rx="1.5" fill="#6b6590"/><path d="M17.5 23v-2.5a2.5 2.5 0 0 1 5 0V23" fill="none" stroke="#6b6590" stroke-width="1.8"/>');return v}
