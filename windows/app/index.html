@@ -286,6 +286,25 @@ nav button{transition:transform .14s,background-color .2s}nav button:hover{trans
 #next,.go{animation:gopulse 2.6s ease-in-out infinite}@keyframes gopulse{50%{box-shadow:4px 4px 0 var(--pop),0 0 0 7px color-mix(in srgb,var(--accent) 22%,transparent)}}
 .lowfx #next,.lowfx .go,.lowfx .lessons button:hover,.lowfx nav button:hover{animation:none;transform:none}
 @media (prefers-reduced-motion:reduce){#next,.go{animation:none}.lessons button:hover,nav button:hover{transform:none}}
+
+/* Clear standard letters, big typing area (v4.1) */
+:root{--std:Verdana,'Segoe UI','Helvetica Neue',Arial,system-ui,sans-serif;--typew:Consolas,'Cascadia Mono','Courier New',monospace}
+body.fnt-std{--head:var(--std);--body:var(--std);--mono:var(--typew)}
+body.fnt-mono{--head:var(--std);--body:var(--std);--mono:var(--typew)}
+body.fnt-std #passage,body.fnt-std #rpPass{font-family:var(--std);font-weight:500;letter-spacing:.04em}
+body.fnt-mono #passage,body.fnt-mono #rpPass{font-family:var(--typew);font-weight:500}
+body.fnt-std #entry,body.fnt-mono #entry{font-size:18px}
+body.fnt-std h1,body.fnt-mono h1{font-size:24px}
+body.fnt-std .key,body.fnt-mono .key{font-family:var(--std);font-weight:700}
+#passage{line-height:1.75;height:calc(3 * 1.75em + 30px)}
+@media (max-height:700px){#passage{height:calc(2 * 1.75em + 12px);padding-top:4px;padding-bottom:4px}}
+@media (min-width:900px){
+ #run:not([hidden]){grid-template-columns:minmax(0,1fr)}
+ #run>*{grid-column:1}
+ #run>.gauges{grid-column:1;grid-row:auto;position:static;display:flex;align-items:center;gap:16px;padding:6px 16px}
+ #run>.gauges svg{width:118px;flex:none}
+ #run>.gauges .meter{flex:1;display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+}
 </style>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Cpath d='M17 52L12 8l36 20zM103 52l5-44-36 20z' fill='%23f58a3c'/%3E%3Cellipse cx='60' cy='66' rx='46' ry='40' fill='%23f58a3c'/%3E%3Cpath d='M16 72Q36 64 60 88Q84 64 104 72Q92 106 60 106Q28 106 16 72Z' fill='%23fff6ec'/%3E%3Cellipse cx='40' cy='64' rx='9' ry='12' fill='%232b2552'/%3E%3Cellipse cx='80' cy='64' rx='9' ry='12' fill='%232b2552'/%3E%3C/svg%3E">
 
@@ -373,7 +392,7 @@ nav button{transition:transform .14s,background-color .2s}nav button:hover{trans
 <div class="sheet bnbar funbar" id="bnBar" hidden><div class="bnrow"><span class="mute">Write this</span><div id="bnTarget" class="bn"></div></div><div class="bnrow"><span class="mute">You made</span><div id="bnLive" class="bn live"></div></div></div>
 <div class="sheet" id="passage"></div>
 <textarea id="entry" rows="2" placeholder="Click here and type. The clock starts with your first key." autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-label="Type the passage here"></textarea>
-<div class="row mute"><label><input type="checkbox" id="showHands"> Finger guide</label><label><input type="checkbox" id="showKb"> Keyboard guide</label><label title="Hides the keyboard, hands and key hints so you learn to type without looking"><input type="checkbox" id="blind"> Hide keys (blind mode)</label><label title="Says each word out loud when you reach it"><input type="checkbox" id="voice"> Read words aloud</label><label>Text size <select id="size"><option>18</option><option selected>22</option><option>28</option></select></label><span id="finger"></span></div>
+<div class="row mute"><label><input type="checkbox" id="showHands"> Finger guide</label><label><input type="checkbox" id="showKb"> Keyboard guide</label><label title="Hides the keyboard, hands and key hints so you learn to type without looking"><input type="checkbox" id="blind"> Hide keys (blind mode)</label><label title="Says each word out loud when you reach it"><input type="checkbox" id="voice"> Read words aloud</label><label>Text size <select id="size"><option>22</option><option>26</option><option>30</option><option selected>34</option><option>40</option><option>48</option></select></label><label>Letter style <select id="fontSel"><option value="std">Standard</option><option value="mono">Typewriter</option><option value="anime">Anime</option></select></label><span id="finger"></span></div>
 <div id="guide"><div id="kbWrap"><div id="kb"></div><svg id="hnd" aria-hidden="true"></svg></div></div>
 <div id="result" class="stack" hidden></div>
 </section>
@@ -559,7 +578,7 @@ const $=id=>document.getElementById(id);
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
 const rnd=a=>a[Math.floor(Math.random()*a.length)];
 const KEY='typingGuru1';
-const blank=()=>({resume:null,history:[],writing:[],advice:null,keys:{},lessons:{},best:0,settings:{goal:15,target:35,kb:true,hands:true,sound:false,size:22}});
+const blank=()=>({resume:null,history:[],writing:[],advice:null,keys:{},lessons:{},best:0,settings:{goal:15,target:35,kb:true,hands:true,sound:false,size:34,font:'std',sz2:1}});
 const IKEY=KEY+'index';
 const lsKey=id=>id==='main'?KEY:KEY+':'+id;
 const draftKey=id=>id==='main'?KEY+'draft':KEY+'draft:'+id;
@@ -1307,12 +1326,13 @@ $('startTest').onclick=()=>{const k=$('kind').value,m=+$('dur').value,own=clean(
  start({title:m+' min test · '+$('kind').selectedOptions[0].text,make,secs:m*60,exam:$('exam').checked,back:'test'})};
 
 /* settings */
-function applySettings(){const s=S.settings;$('showKb').checked=s.kb;$('size').value=s.size;$('goal').value=s.goal;$('target').value=s.target;$('blind').checked=!!s.blind;$('voice').checked=!!s.voice;document.body.classList.toggle('blind',!!s.blind);{const hs=s.hands!==false;$('showHands').checked=hs;$('kb').hidden=!(s.kb||hs);$('kbWrap').classList.toggle('nohands',!hs);if(typeof hHint==='function')hHint(HN.cur);askFit()}$('passage').style.setProperty('--size',s.size+'px')}
+function applySettings(){const s=S.settings;if(!s.sz2){s.size=s.size<=28?34:s.size;s.sz2=1;if(!s.font)s.font='std'}if(!s.font)s.font='std';$('fontSel').value=s.font;document.body.classList.remove('fnt-std','fnt-mono','fnt-anime');document.body.classList.add('fnt-'+s.font);$('showKb').checked=s.kb;$('size').value=s.size;$('goal').value=s.goal;$('target').value=s.target;$('blind').checked=!!s.blind;$('voice').checked=!!s.voice;document.body.classList.toggle('blind',!!s.blind);{const hs=s.hands!==false;$('showHands').checked=hs;$('kb').hidden=!(s.kb||hs);$('kbWrap').classList.toggle('nohands',!hs);if(typeof hHint==='function')hHint(HN.cur);askFit()}$('passage').style.setProperty('--size',s.size+'px')}
 $('showHands').onchange=e=>{S.settings.hands=e.target.checked;applySettings();save();$('entry').focus()};
 $('blind').onchange=e=>{S.settings.blind=e.target.checked;applySettings();save();$('entry').focus()};
 $('voice').onchange=e=>{S.settings.voice=e.target.checked;save();if(e.target.checked){spoken=-1;voiceNext()}else if('speechSynthesis' in window)speechSynthesis.cancel();$('entry').focus()};
 $('showKb').onchange=e=>{S.settings.kb=e.target.checked;applySettings();save();$('entry').focus()};
 
+$('fontSel').onchange=e=>{S.settings.font=e.target.value;applySettings();save();askFit();$('entry').focus()};
 $('size').onchange=e=>{S.settings.size=+e.target.value;applySettings();save();$('entry').focus()};
 for(const k of ['goal','target'])$(k).onchange=e=>{const v=+e.target.value;if(v>0)S.settings[k]=v;save();renderToday()};
 
