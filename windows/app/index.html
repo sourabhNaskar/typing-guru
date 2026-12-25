@@ -305,6 +305,10 @@ body.fnt-std .key,body.fnt-mono .key{font-family:var(--std);font-weight:700}
  #run>.gauges svg{width:118px;flex:none}
  #run>.gauges .meter{flex:1;display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
 }
+
+/* v4.2 focus mode: while typing show only the passage, box and keyboard; stats come back at the end */
+body.tfocus nav,body.tfocus .hero,body.tfocus header,body.tfocus #run>.gauges,body.tfocus #tip,body.tfocus #run .kbhint,body.tfocus #run>.row.mute{display:none!important}
+body.tfocus #run .head h2{font-size:20px}
 </style>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Cpath d='M17 52L12 8l36 20zM103 52l5-44-36 20z' fill='%23f58a3c'/%3E%3Cellipse cx='60' cy='66' rx='46' ry='40' fill='%23f58a3c'/%3E%3Cpath d='M16 72Q36 64 60 88Q84 64 104 72Q92 106 60 106Q28 106 16 72Z' fill='%23fff6ec'/%3E%3Cellipse cx='40' cy='64' rx='9' ry='12' fill='%232b2552'/%3E%3Cellipse cx='80' cy='64' rx='9' ry='12' fill='%232b2552'/%3E%3C/svg%3E">
 
@@ -845,7 +849,7 @@ $('pcancel').onclick=()=>{resetForm()};
 $('whoBtn').onclick=()=>show('who');
 
 const TABS=['learn','train','fingers','bengali','examp','test','write','game','progress','quests','kiko','who'];
-function show(t){stopClock();stopGame();TABS.concat('run').forEach(x=>$(x).hidden=x!==t);document.body.classList.remove('running');
+function show(t){stopClock();stopGame();TABS.concat('run').forEach(x=>$(x).hidden=x!==t);document.body.classList.remove('running','tfocus');
  document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===t));
  if(t==='progress')renderProgress();if(t==='quests')renderQuests();if(t==='fingers')renderFingers();if(t==='bengali')renderBengali();if(t==='examp')renderExam();if(t==='train')renderTrain();if(t==='kiko'){renderCoach();renderPlan();renderMyTexts()}if(t==='learn')renderLessons();if(t==='who'){sure=null;resetForm();renderWho()}renderChip();
  say({kiko:'Show me your history. We will fix one fault at a time.',who:'Choose your name, so your progress stays your own.',learn:'Welcome, '+(me().name||'student')+'! Press the big button to begin your next lesson.',test:'Pick a time and a text. Show me your speed!',write:'Write anything in your own words. I will check it for you.',game:'Catch the falling words before they land!',progress:'Here is how far you have come.',quests:'Finish missions and collect medals!',fingers:'Learn which finger presses each key.'}[t])}
@@ -1126,7 +1130,7 @@ function stopClock(){keep();clearInterval(clock);clock=0;if(R)clearInterval(R.ft
 function start(cfg,saved){stopClock();stopGame();
  const target=saved?saved.target:clean(cfg.make());if(!target)return;
  if(!saved)forget(cfg.title);
- TABS.forEach(x=>$(x).hidden=true);$('run').hidden=false;document.body.classList.add('running');scrollTo(0,0);$('runTitle').textContent=cfg.title;
+ TABS.forEach(x=>$(x).hidden=true);$('run').hidden=false;document.body.classList.add('running');document.body.classList.remove('tfocus');scrollTo(0,0);$('runTitle').textContent=cfg.title;
  if(!Array.isArray(S.seenM))S.seenM=MEDALS.filter(m=>m[2]()).map(m=>m[0]);
  R={cfg,combo:0,target,prev:'',t0:0,typed:0,good:0,back:0,errAt:new Set(),keys:{},last:0,done:false,log:[]};spoken=-1;setTimeout(voiceNext,50);funInit();
  $('passage').replaceChildren(...[...target].map(c=>el('i','',c)));$('passage').scrollTop=0;
@@ -1161,7 +1165,7 @@ $('entry').addEventListener('input',()=>{if(!R||R.done)return;
  let v=$('entry').value.replace(/[\u2018\u2019]/g,"'").replace(/[\u201c\u201d]/g,'"').replace(/\n/g,' ').slice(0,R.target.length);
  const p=R.prev;let c=0;while(c<p.length&&c<v.length&&p[c]===v[c])c++;
  if(noBack()&&c<p.length){$('entry').value=p;return}
- const now=performance.now();if(!R.t0&&v){R.t0=now-(R.elapsed||0);clock=setInterval(stats,250)}
+ const now=performance.now();if(!R.t0&&v){R.t0=now-(R.elapsed||0);clock=setInterval(stats,250);document.body.classList.add('tfocus');askFit()}
  if(v.length<p.length)click('del');
  R.back+=p.length-c;
  {const ms=Math.round(now-R.t0);for(let j=0;j<p.length-c;j++)R.log.push([ms,'\b']);for(let i=c;i<v.length;i++)R.log.push([ms,v[i]])}
@@ -1206,7 +1210,7 @@ function openReplay(rp){const old=$('replay');if(old)old.remove();
  const backs=ev.filter(x=>x[1]==='\b').length;
  box.append(head,pass,info,bar,ctr,el('h3','','Where you slowed down'),ul.children.length?ul:el('div','mute','No long pauses. Smooth typing!'),el('div','mute','Backspaces used: '+backs+' · Result: '+rp.wpm+' WPM, '+rp.acc+'% accuracy'));
  ov.append(box);ov.onclick=e=>{if(e.target===ov)close()};document.body.append(ov);render();play()}
-function finish(){R.done=true;R.end=performance.now();if(R.cfg.secs)R.end=Math.min(R.end,R.t0+R.cfg.secs*1000);
+function finish(){R.done=true;document.body.classList.remove('tfocus');R.end=performance.now();if(R.cfg.secs)R.end=Math.min(R.end,R.t0+R.cfg.secs*1000);
  clearInterval(clock);clearInterval(R.ft);$('entry').disabled=true;stats();hint(null);
  const n=numbers(),missed=missedWords();
  const slow=Object.entries(R.keys).filter(([k,v])=>k!==' '&&v.m>=2).map(([k,v])=>[k,Math.round(v.ms/v.m)]).sort((a,b)=>b[1]-a[1]).slice(0,5);
