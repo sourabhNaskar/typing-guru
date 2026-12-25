@@ -33,7 +33,7 @@ To remove it, use **Settings > Apps > Installed apps > Typing Guru**.
 - **Read words aloud:** says each word out loud as you reach it, using your PC's voice.
 
 ## Full course (v3.8)
-- 675 lessons in 14 levels: Letter Lab, Pair Power, Word Families, Capitals and Punctuation, Numbers and Symbols, Sentence Flow, Speed Builder, Accuracy Dojo, Office and Law Pro, Mock Exams.
+- 675 lessons in 14 levels: Letter Lab, Pair Power, Word Families, Capitals and Punctuation, Numbers and Symbols, Sentence Flow, Speed Builder, Accuracy Dojo, Office and Finance Pro, Mock Exams.
 - Text is generated fresh each time, so no lesson repeats exactly.
 - Made for PC and laptop.
 
@@ -77,7 +77,7 @@ then encode each `.raw` file with ffmpeg: `ffmpeg -f s16le -ar 48000 -ac 2 -i na
 - `windows/`: the Windows installer (Go), the AI connect layer (`connect.html`), the song player (`music_files.html`) and build script.
 
 ## Download
-[Download TypingGuruSetup.zip (Windows, v3.9.0)](https://github.com/sourabhNaskar/typing-guru/raw/main/downloads/TypingGuruSetup.zip). Unzip it and run `TypingGuruSetup.exe`. If Windows warns, click "More info" then "Run anyway".
+[Download TypingGuruSetup.zip (Windows, v3.9.1)](https://github.com/sourabhNaskar/typing-guru/raw/main/downloads/TypingGuruSetup.zip). Unzip it and run `TypingGuruSetup.exe`. If Windows warns, click "More info" then "Run anyway".
 
 ## Testing
 Tested on a real Windows PC by the author (v3.1); v3.2 adds the live finger guide and a no-scroll laptop layout: install, start page, lessons, music and the app all work. If something breaks on your PC, please open an issue with the message you see.
