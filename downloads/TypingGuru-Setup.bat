@@ -14,6 +14,7 @@ echo.
 echo   Typing Guru - setup
 echo   -------------------
 echo   This will download the app (about 30 MB) and make a Desktop shortcut.
+echo   You can also choose the optional HD animated backgrounds (about 40 MB).
 echo   Keep this window open until it says Done.
 echo.
 if not exist "%DIR%\app\music" mkdir "%DIR%\app\music"
@@ -29,6 +30,16 @@ for %%M in (dojo euro intro lofi piano pixel rain synth) do (
   call :get music/%%M.ogg 100000 keep || goto fail
 )
 
+echo.
+choice /c YN /n /m "  Also download the HD animated backgrounds (about 40 MB, used by Ultra graphics)? [Y/N] "
+if errorlevel 2 goto skiphd
+if not exist "%DIR%\app\bg" mkdir "%DIR%\app\bg"
+for %%M in (sakura neon mist storm stars autumn snow moon) do (
+  echo     %%M
+  call :get bg/%%M.webm 500000 keep || echo     (could not download %%M, skipping)
+)
+:skiphd
+echo.
 echo   [3/3] Making shortcuts...
 set "TG_BAT=%DIR%\TypingGuru.bat"
 set "TG_DIR=%DIR%"

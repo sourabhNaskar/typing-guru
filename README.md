@@ -27,6 +27,12 @@ The app needs Microsoft Edge or Google Chrome, which most PCs already have.
 
 To remove it, use **Settings > Apps > Installed apps > Typing Guru**.
 
+## HD animated backgrounds (v4.0)
+- Eight animated 1440p scenes (sakura dusk, neon city, misty mountains, storm dragon, lantern night, autumn, snow village, moon bamboo), one for each group of levels. About 36 MB in total.
+- Used only when Graphics is set to **Ultra**. Without the pack, Ultra shows the built-in scenery.
+- Install with `TypingGuru-Setup.bat` (it asks) or run `TypingGuru-HD-Pack.bat` if you used the .exe installer.
+- The scenes are drawn by code and rendered to video. They are original artwork.
+
 ## Learn without looking (v3.9)
 - **Session replay:** watch any of your last 8 runs back, with a list of where you slowed down. Find it on the result card and in the Progress tab.
 - **Hide keys (blind mode):** hides the keyboard, hands and key hints.
@@ -77,7 +83,7 @@ then encode each `.raw` file with ffmpeg: `ffmpeg -f s16le -ar 48000 -ac 2 -i na
 - `windows/`: the Windows installer (Go), the AI connect layer (`connect.html`), the song player (`music_files.html`) and build script.
 
 ## Download
-[Download TypingGuruSetup.zip (Windows, v3.9.1)](https://github.com/sourabhNaskar/typing-guru/raw/main/downloads/TypingGuruSetup.zip). Unzip it and run `TypingGuruSetup.exe`. If Windows warns, click "More info" then "Run anyway".
+[Download TypingGuruSetup.zip (Windows, v4.0.0)](https://github.com/sourabhNaskar/typing-guru/raw/main/downloads/TypingGuruSetup.zip). Unzip it and run `TypingGuruSetup.exe`. If Windows warns, click "More info" then "Run anyway".
 
 ## Testing
 Tested on a real Windows PC by the author (v3.1); v3.2 adds the live finger guide and a no-scroll laptop layout: install, start page, lessons, music and the app all work. If something breaks on your PC, please open an issue with the message you see.

@@ -266,6 +266,26 @@ body.blind #guide,body.blind #finger{display:none}
 #rpPass{font:400 var(--size,22px)/2 var(--mono);height:calc(5em + 30px);overflow:hidden;white-space:pre-wrap;overflow-wrap:break-word;user-select:none;border:2px solid var(--line,#2b2350);border-radius:12px;padding:8px 12px;background:var(--sheet,#fff)}
 #rpPass .y{color:var(--ok)}#rpPass .n{color:var(--bad);background:var(--badbg);text-decoration:underline}#rpPass .c{background:var(--next);color:var(--nextfg);border-radius:4px}
 #rpBar{width:100%}
+
+/* HD animated wallpapers (optional pack, Ultra only) */
+#bgv{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;z-index:-1;display:none;pointer-events:none;opacity:0;transition:opacity .9s ease}
+body.hasvid.fx-ultra #bgv{display:block}body.hasvid.fx-ultra #bgv.on{opacity:.95}body.hasvid.fx-ultra #scene{display:none}
+.lowfx #bgv{display:none}
+
+body.hasvid.fx-ultra #bgv.on{opacity:.9}
+body.hasvid.fx-ultra::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(180deg,rgba(255,255,255,.18),rgba(255,255,255,.04) 40%,rgba(20,10,40,.22))}
+body.hasvid.fx-ultra h1{color:#fff;text-shadow:0 2px 14px rgba(20,8,50,.85),0 0 3px rgba(20,8,50,.9)}
+body.hasvid.fx-ultra main h2,body.hasvid.fx-ultra main h3,body.hasvid.fx-ultra .level .mute,body.hasvid.fx-ultra #lessonList>.level>.lvl{text-shadow:0 0 10px var(--sheet),0 0 4px var(--sheet),0 0 2px var(--sheet)}
+body.hasvid.fx-ultra #streakChip,body.hasvid.fx-ultra header .mute{color:#fff;text-shadow:0 1px 8px rgba(20,8,50,.9)}
+
+/* Micro-interactions (off in Low graphics and for reduced motion) */
+.lessons button:not(:disabled){transition:transform .16s cubic-bezier(.2,.8,.3,1.3),box-shadow .16s}
+.lessons button:not(:disabled):hover{transform:translateY(-3px) scale(1.015)}
+.lessons button:not(:disabled):active{transform:translateY(1px) scale(.985)}
+nav button{transition:transform .14s,background-color .2s}nav button:hover{transform:translateY(-2px)}
+#next,.go{animation:gopulse 2.6s ease-in-out infinite}@keyframes gopulse{50%{box-shadow:4px 4px 0 var(--pop),0 0 0 7px color-mix(in srgb,var(--accent) 22%,transparent)}}
+.lowfx #next,.lowfx .go,.lowfx .lessons button:hover,.lowfx nav button:hover{animation:none;transform:none}
+@media (prefers-reduced-motion:reduce){#next,.go{animation:none}.lessons button:hover,nav button:hover{transform:none}}
 </style>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Cpath d='M17 52L12 8l36 20zM103 52l5-44-36 20z' fill='%23f58a3c'/%3E%3Cellipse cx='60' cy='66' rx='46' ry='40' fill='%23f58a3c'/%3E%3Cpath d='M16 72Q36 64 60 88Q84 64 104 72Q92 106 60 106Q28 106 16 72Z' fill='%23fff6ec'/%3E%3Cellipse cx='40' cy='64' rx='9' ry='12' fill='%232b2552'/%3E%3Cellipse cx='80' cy='64' rx='9' ry='12' fill='%232b2552'/%3E%3C/svg%3E">
 
@@ -415,6 +435,7 @@ body.blind #guide,body.blind #finger{display:none}
 <div class="row"><button id="reset">Reset my progress</button></div>
 </section>
 </main>
+<video id="bgv" muted loop playsinline preload="auto" aria-hidden="true"></video>
 <div id="scene" aria-hidden="true"><svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice">
 <defs><radialGradient id="sgSun"><stop offset="0" stop-color="var(--next)" stop-opacity=".9"/><stop offset="1" stop-color="var(--next)" stop-opacity="0"/></radialGradient>
 <linearGradient id="sgMist" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--bg2)" stop-opacity="0"/><stop offset="1" stop-color="var(--bg2)" stop-opacity=".9"/></linearGradient></defs>
@@ -816,7 +837,7 @@ const open=i=>S.settings.openAll||i===0||passed(i)||passed(i-1);
 function lessonCfg(i){const [lv,name,k,goal,tip,min,exam]=LESSONS[i];
  const make=()=>{if(!min)return lessonText(k);let t='';while(t.length<min*900)t+=lessonText(k)+' ';return t};
  return{title:LEVELS[lv][0]+' '+(i+1)+': '+name,make,lesson:i,secs:min?min*60:0,exam:!!exam,back:'learn',tip:tip+' Pass: '+LEVELS[lv][2]+'% accuracy. Two stars: '+goal+' WPM.'}}
-const launch=i=>start(lessonCfg(i));
+const launch=i=>{curLv=LESSONS[i][0];bgSet(curLv);start(lessonCfg(i))};
 const when=t=>new Date(t).toLocaleString([], {day:'numeric',month:'short',hour:'numeric',minute:'2-digit'});
 function renderMemory(){const box=$('memory'),H=S.history,v=S.resume&&!S.resume.done?S.resume:null;box.replaceChildren();box.hidden=!H.length&&!v;if(box.hidden)return;
  box.append(el('h2','',(me().name?me().name+', welcome back':'Welcome back')));
@@ -828,6 +849,7 @@ function renderMemory(){const box=$('memory'),H=S.history,v=S.resume&&!S.resume.
 const openLv=new Set();
 function renderLessons(){renderMemory();const done=LESSONS.filter((_,i)=>passed(i)).length,stars=Object.values(S.lessons).reduce((a,l)=>a+(l.stars||1),0);
  const nx=LESSONS.findIndex((_,i)=>!passed(i)),at=nx<0?LESSONS.length-1:nx;
+ curLv=LESSONS[at][0];if(tier()==='ultra')bgSet(curLv);
  $('rank').textContent='Your rank: '+(done===LESSONS.length?'Legend':RANKS[LESSONS[at][0]]);
  $('courseBar').style.width=done/LESSONS.length*100+'%';$('courseText').textContent=done+' of '+LESSONS.length+' lessons passed · '+stars+' stars';
  $('next').textContent=(done?'Continue: ':'Start: ')+LESSONS[at][1];$('next').onclick=()=>launch(at);$('openAll').checked=!!S.settings.openAll;
@@ -1400,7 +1422,14 @@ const TIERK='typingGuruTier';let autoTier='high';try{autoTier=localStorage.getIt
 const tier=()=>gfxPick==='auto'?(weak()?'low':autoTier):gfxPick;
 const lowFx=()=>tier()==='low';
 const TIERNOTE={low:'Now using Low: no falling petals, no motion effects.',high:'Now using High: all effects on.',ultra:'Now using Ultra: animated scenery, glass panels and sparkles.'};
-function applyGfx(note){const t=tier();document.body.classList.toggle('lowfx',t==='low');document.body.classList.toggle('fx-ultra',t==='ultra');fSize();$('gfx').value=gfxPick;$('gfxNow').textContent=(TIERNOTE[t]||'')+(gfxPick==='auto'?' (chosen automatically)':'')+(note?' '+note:'');askFit()}
+
+/* HD animated wallpapers: one scene for each group of levels. Used only when the optional pack is installed. */
+const SCENES=['sakura','neon','mist','storm','stars','autumn','snow','moon'],LVSC=[0,1,2,3,4,5,6,7,1,0,3,7,2,4];let bgName='',bgFail=false,curLv=0;
+function bgSet(lv){const v=$('bgv');if(!v||bgFail||tier()!=='ultra')return;const n=SCENES[LVSC[lv]||0];if(n===bgName){if(v.paused&&v.readyState>2&&!document.hidden)v.play().catch(()=>{});return}
+ bgName=n;v.classList.remove('on');setTimeout(()=>{v.onerror=()=>{bgFail=true;document.body.classList.remove('hasvid')};v.oncanplay=()=>{document.body.classList.add('hasvid');v.classList.add('on');if(!document.hidden)v.play().catch(()=>{})};v.src='bg/'+n+'.webm'},bgName?400:0)}
+function bgStop(){const v=$('bgv');if(v)v.pause()}
+document.addEventListener('visibilitychange',()=>{const v=$('bgv');if(!v)return;if(document.hidden)v.pause();else if(document.body.classList.contains('hasvid')&&tier()==='ultra')v.play().catch(()=>{})});
+function applyGfx(note){const t=tier();document.body.classList.toggle('lowfx',t==='low');document.body.classList.toggle('fx-ultra',t==='ultra');if(t==='ultra')bgSet(curLv);else bgStop();fSize();$('gfx').value=gfxPick;$('gfxNow').textContent=(TIERNOTE[t]||'')+(gfxPick==='auto'?' (chosen automatically)':'')+(note?' '+note:'');askFit()}
 $('gfx').onchange=e=>{gfxPick=e.target.value;try{localStorage.setItem(GFX,gfxPick)}catch(x){}applyGfx()};
 
 /* Quests: XP and levels, three daily missions, and medals. All worked out from your saved history. */
