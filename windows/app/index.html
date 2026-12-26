@@ -379,7 +379,7 @@ body.tfocus #run .head h2{font-size:20px}
 </section>
 
 <section id="run" class="stack" hidden>
-<div class="row head" style="justify-content:space-between"><h2 id="runTitle"></h2><div class="row"><span class="mute kbhint"><kbd>Esc</kbd> restart · <kbd>Enter</kbd> next after finishing</span><button id="again">Restart</button><button id="quit">Close</button></div></div>
+<div class="row head" style="justify-content:space-between"><h2 id="runTitle"></h2><div class="row"><b id="tleft" hidden aria-live="off" style="font-size:22px;font-variant-numeric:tabular-nums;min-width:4.2ch;text-align:right"></b><span class="mute kbhint"><kbd>Esc</kbd> restart · <kbd>Enter</kbd> next after finishing</span><button id="again">Restart</button><button id="quit">Close</button></div></div>
 <div class="sheet gauges">
 <svg viewBox="0 0 200 128" role="img" aria-label="Speed meter">
 <path d="M20 105 A80 80 0 0 1 180 105" fill="none" style="stroke:var(--soft)" stroke-width="16" stroke-linecap="round"/>
@@ -1150,7 +1150,7 @@ function fmt(s){s=Math.max(0,Math.round(s));return Math.floor(s/60)+':'+String(s
 function stats(){bnUpdate();if(R.cfg.race||R.cfg.boss)funTick();const n=numbers();$('mWpm').textContent=n.wpm;$('mAcc').textContent=n.acc+'%';$('mErr').textContent=n.err;
  const f=Math.min(n.wpm,100);$('needle').style.transform='rotate('+f*1.8+'deg)';$('arc').setAttribute('stroke-dasharray',f+' 200');
  $('mCombo').textContent=R.combo;$('runBar').style.width=(R.cfg.secs?Math.min(100,secs()/R.cfg.secs*100):R.prev.length/R.target.length*100)+'%';
- $('mTime').textContent=fmt(R.cfg.secs?R.cfg.secs-secs():secs());
+ $('mTime').textContent=fmt(R.cfg.secs?R.cfg.secs-secs():secs());{const tl=$('tleft');tl.hidden=!R.cfg.secs;if(R.cfg.secs){tl.textContent=fmt(Math.max(0,R.cfg.secs-secs()));tl.style.color=R.cfg.secs-secs()<=10?'#c0392b':''}}
  if(R.cfg.secs&&R.t0&&!R.done&&secs()>=R.cfg.secs)finish()}
 const noBack=()=>R&&R.cfg.exam;
 $('entry').addEventListener('beforeinput',e=>{if(noBack()&&e.inputType.startsWith('delete'))e.preventDefault()});
